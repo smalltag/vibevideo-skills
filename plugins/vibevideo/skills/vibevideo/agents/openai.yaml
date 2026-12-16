@@ -1,4 +1,4 @@
 interface:
   display_name: "VibeVideo"
   short_description: "生成图片、视频、音乐，用参考素材在 VibeVideo 画布中编排镜头"
-  default_prompt: "请用 $vibevideo 查看可用的生图能力，只展示选项，不提交任务。"
+  default_prompt: "请用 $vibevideo 检查账号连接，只验证素材读取权限，不展示素材或提交任务。"

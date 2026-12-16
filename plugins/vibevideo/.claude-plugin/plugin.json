@@ -1,6 +1,6 @@
 {
   "name": "vibevideo",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "description": "使用 VibeVideo 生成图像、视频、音乐，操作画布与查询任务。",
   "author": {
     "name": "VibeVideo"

@@ -1,6 +1,6 @@
 ---
 name: vibevideo
-description: 当用户要用 VibeVideo 或 BolloVideo 生成图片、文生视频、首尾帧视频、多参考视频或音乐，或在无限画布中编排镜头、上传参考素材、查询既有任务时使用。
+description: 当用户要连接或验证 VibeVideo 账号，或用 VibeVideo 或 BolloVideo 生成图片、文生视频、首尾帧视频、多参考视频或音乐，或在无限画布中编排镜头、上传参考素材、查询既有任务时使用。
 ---
 
 # VibeVideo
@@ -10,7 +10,7 @@ description: 当用户要用 VibeVideo 或 BolloVideo 生成图片、文生视�
 - 单张图、一个视频或一段音乐 → [直接生成](references/generation.md)。
 - 多镜头、画布节点与连线、指定在画布上生成 → [无限画布](references/canvas.md)。
 - 本地上传或继续既有任务 → [分清素材与任务类型](references/transfers.md)。
-- 工具缺失、首次连接或认证异常 → [连接检查](references/connection.md)。
+- 安装后连接、验证账号、工具缺失或认证异常 → [连接检查](references/connection.md)。
 
 同一次生成只提交一次，避免在直接生成和画布中重复下单。用户未要求创建画布时，单次生成优先直接完成。查不到可用工具时说明具体缺项，不把内部接口或隐藏模型当作可用能力。
 
