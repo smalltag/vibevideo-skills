@@ -1,0 +1,20 @@
+{
+  "name": "vibevideo",
+  "owner": {
+    "name": "VibeVideo"
+  },
+  "plugins": [
+    {
+      "name": "vibevideo",
+      "version": "0.1.0-preview.1",
+      "description": "使用 VibeVideo 生成图像、视频、音乐，操作画布与查询任务。",
+      "author": {
+        "name": "VibeVideo"
+      },
+      "source": "./plugins/vibevideo"
+    }
+  ],
+  "metadata": {
+    "description": "VibeVideo 图像、视频、音乐与画布创作插件"
+  }
+}
