@@ -14,6 +14,10 @@
 | [Claude](#claude) | Claude Code 插件或桌面版插件包 |
 | [WorkBuddy](#workbuddy) | 本地技能，复用 BolloVideo 连接器 |
 
+## GitHub 暂时不可用时
+
+从安装页面下载完整离线包，保留隐藏文件并按解压目录中的 README.md 操作。包内包含两个本地插件市场、Claude 插件 ZIP 和 WorkBuddy 技能 ZIP，安装无需访问 GitHub。已拿到离线包时跳过以下在线安装命令。
+
 ## Codex
 
 使用 Codex CLI 安装。已登记该来源时跳过第一条命令。
@@ -74,3 +78,9 @@ python3 -m unittest discover -s tests
 claude plugin validate . --strict
 claude plugin validate ./plugins/vibevideo --strict
 ```
+
+### 备用下载源
+
+运行 `python3 -m scripts.release`，得到 `dist/releases/<version>/`。只分发该版本目录中的 README.md、完整 ZIP 与 SHA256SUMS。ZIP 包含[本地安装说明](OFFLINE.md)，无需 GitHub、npm 或 Python 即可安装。
+
+发布前从干净的提交构建，检查文件列表和摘要。先上传 ZIP 和校验文件，再上传 README，最后更新官网链接。官网保留该版本的 SHA-256，避免仅信任下载源内的摘要。不要覆盖已发布的版本路径。回滚时切回上一版链接与摘要。
