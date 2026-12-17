@@ -1,0 +1,20 @@
+{
+  "name": "vibevideo",
+  "interface": {
+    "displayName": "BolloVideo"
+  },
+  "plugins": [
+    {
+      "name": "vibevideo",
+      "source": {
+        "source": "local",
+        "path": "./plugins/vibevideo"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

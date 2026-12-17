@@ -1,0 +1,55 @@
+"""Prepare a self-contained, versioned directory for static file hosting."""
+
+import hashlib
+import re
+
+from scripts.package import ROOT, build, read_json, write_zip
+
+
+def release(root=ROOT):
+    plugin = root / "plugins/vibevideo"
+    version = read_json(plugin / ".codex-plugin/plugin.json")["version"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?", version):
+        raise ValueError("Invalid release version")
+    packages = build(root)
+    release_dir = root / "dist/releases" / version
+    release_dir.mkdir(parents=True, exist_ok=True)
+
+    # Only publish runtime inputs, never a working tree, local config or build scripts.
+    paths = [
+        ".agents/plugins/marketplace.json",
+        ".claude-plugin/marketplace.json",
+        "plugins/vibevideo/.codex-plugin/plugin.json",
+        "plugins/vibevideo/.claude-plugin/plugin.json",
+        "plugins/vibevideo/.mcp.json",
+        "plugins/vibevideo/skills/vibevideo/SKILL.md",
+        "plugins/vibevideo/skills/vibevideo/agents/openai.yaml",
+    ]
+    refs = plugin / "skills/vibevideo/references"
+    paths.extend(p.relative_to(root).as_posix() for p in refs.glob("*.md"))
+    for name in [*paths, "OFFLINE.md"]:
+        if (root / name).resolve() != root.resolve() / name:
+            raise ValueError(f"Refusing linked release file: {name}")
+    files = {name: (root / name).read_bytes() for name in paths}
+    files["README.md"] = (root / "OFFLINE.md").read_bytes()
+    for package in packages:
+        files[f"packages/{package.name}"] = package.read_bytes()
+
+    bundle = release_dir / f"vibevideo-{version}.zip"
+    write_zip(bundle, {f"vibevideo-{version}/{k}": v for k, v in files.items()})
+    digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
+    (release_dir / "SHA256SUMS").write_text(f"{digest}  {bundle.name}\n", encoding="utf-8")
+    readme = (
+        f"# BolloVideo {version}\n\n"
+        f"下载同目录的 [{bundle.name}]({bundle.name})，验证 SHA-256 后解压。"
+        f"如果摘要不匹配，停止安装。\n\n`{digest}`\n\n"
+        "进入解压后的目录，以下路径均相对于该目录。\n\n"
+    )
+    (release_dir / "README.md").write_text(
+        readme + files["README.md"].decode("utf-8"), encoding="utf-8"
+    )
+    return bundle
+
+
+if __name__ == "__main__":
+    print(release())
