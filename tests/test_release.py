@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 from scripts.package import ROOT
 from scripts.release import release
+from scripts.publish_check import prepare
 
 
 class ReleaseTests(unittest.TestCase):
@@ -35,3 +36,13 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("plugins/vibevideo/skills/vibevideo/references/connection.md", names)
             self.assertEqual(sum(n.endswith(".zip") for n in names), 2)
             self.assertFalse(any(n.endswith(".env") for n in names))
+
+    def test_guide_matches_bundle_and_is_copied_verbatim(self):
+        for name in ("skills.md", "install.json"):
+            copy2(ROOT / name, self.root / name)
+        folder = prepare(self.root)
+        for name in ("skills.md", "install.json"):
+            self.assertEqual((folder / name).read_bytes(), (ROOT / name).read_bytes())
+        (self.root / "OFFLINE.md").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            prepare(self.root)
