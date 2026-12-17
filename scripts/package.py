@@ -18,8 +18,8 @@ def write_zip(path, files):
             archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
 
 
-def build(root=ROOT):
-    plugin = root / "plugins/vibevideo"
+def build(root=ROOT, plugin_id="bollovideo"):
+    plugin = root / "plugins" / plugin_id
     if plugin.is_symlink() or any(p.is_symlink() for p in plugin.rglob("*")):
         raise ValueError("Plugin files must not be symlinks")
 
@@ -33,7 +33,7 @@ def build(root=ROOT):
     version = versions.pop()
 
     # Only ship portable instructions and references, never local client settings.
-    skill = plugin / "skills/vibevideo"
+    skill = plugin / "skills" / plugin_id
     sources = [skill / "SKILL.md", *(skill / "references").rglob("*.md")]
     shared = {p.relative_to(skill.parent).as_posix(): p.read_bytes() for p in sources}
     claude = {f"skills/{name}": data for name, data in shared.items()}
@@ -42,8 +42,8 @@ def build(root=ROOT):
 
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    workbuddy_zip = dist / f"vibevideo-workbuddy-skill-{version}.zip"
-    claude_zip = dist / f"vibevideo-claude-plugin-{version}.zip"
+    workbuddy_zip = dist / f"{plugin_id}-workbuddy-skill-{version}.zip"
+    claude_zip = dist / f"{plugin_id}-claude-plugin-{version}.zip"
     write_zip(workbuddy_zip, shared)
     write_zip(claude_zip, claude)
     return workbuddy_zip, claude_zip

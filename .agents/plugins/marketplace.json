@@ -1,14 +1,14 @@
 {
-  "name": "vibevideo",
+  "name": "bollovideo",
   "interface": {
     "displayName": "BolloVideo"
   },
   "plugins": [
     {
-      "name": "vibevideo",
+      "name": "bollovideo",
       "source": {
         "source": "local",
-        "path": "./plugins/vibevideo"
+        "path": "./plugins/bollovideo"
       },
       "policy": {
         "installation": "AVAILABLE",

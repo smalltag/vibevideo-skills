@@ -16,7 +16,7 @@ class PackageTests(unittest.TestCase):
         self.root = Path(temp.name)
         for folder in (".agents", ".claude-plugin", "plugins"):
             copytree(ROOT / folder, self.root / folder, symlinks=True)
-        self.plugin = self.root / "plugins/vibevideo"
+        self.plugin = self.root / "plugins/bollovideo"
 
     def test_marketplaces_use_one_plugin(self):
         codex = read_json(self.root / ".agents/plugins/marketplace.json")["plugins"][0]
@@ -32,7 +32,7 @@ class PackageTests(unittest.TestCase):
         claude = read_json(self.plugin / ".claude-plugin/plugin.json")
         self.assertEqual(codex["interface"]["displayName"], "BolloVideo")
         self.assertEqual(codex["description"], claude["description"])
-        skill = (self.plugin / "skills/vibevideo/SKILL.md").read_text()
+        skill = (self.plugin / "skills/bollovideo/SKILL.md").read_text()
         for label in ("图片生成", "视频生成", "音乐生成", "剧本模式", "无限画布", "技能广场"):
             self.assertIn(label, codex["description"])
             self.assertIn(f"[{label}](references/", skill)
@@ -40,10 +40,10 @@ class PackageTests(unittest.TestCase):
     def test_archives_share_instructions_and_resolve_references(self):
         wb, cc = build(self.root)
         with ZipFile(wb) as workbuddy, ZipFile(cc) as claude:
-            entry = "vibevideo/SKILL.md"
+            entry = "bollovideo/SKILL.md"
             links = re.findall(r"\]\((references/[^)]+)\)", workbuddy.read(entry).decode())
             self.assertTrue(links)
-            expected = {entry, *(f"vibevideo/{link}" for link in links)}
+            expected = {entry, *(f"bollovideo/{link}" for link in links)}
             self.assertEqual(set(workbuddy.namelist()), expected)
             self.assertEqual(set(claude.namelist()), {
                 ".mcp.json", ".claude-plugin/plugin.json", *(f"skills/{n}" for n in expected)
@@ -52,7 +52,7 @@ class PackageTests(unittest.TestCase):
                 source = (self.plugin / "skills" / name).read_bytes()
                 self.assertEqual(workbuddy.read(name), source)
                 self.assertEqual(claude.read(f"skills/{name}"), source)
-            server = json.loads(claude.read(".mcp.json"))["mcpServers"]["vibevideo"]
+            server = json.loads(claude.read(".mcp.json"))["mcpServers"]["bollovideo"]
             self.assertEqual(server, {"type": "http", "url": "https://mcp.bollo.video/mcp"})
 
     def test_rejects_version_drift(self):

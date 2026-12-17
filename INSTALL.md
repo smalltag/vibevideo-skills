@@ -4,16 +4,18 @@
 先检查同源插件和连接。已安装则先检查版本，不覆盖其他来源的同名市场、插件或配置。
 以下终端示例适用于 macOS 和 Linux。当前客户端不明确时，先询问用户。
 
+旧版 `vibevideo` 与新版 `bollovideo` 的标识不同。发现旧版时告知用户需要重新安装，先确认是否切换，保留原配置和授权，避免同时启用两套工具。
+
 ## 检查更新
 
-最新版本为 `0.1.0-preview.3`。只在收到安装或检查更新请求时比较版本。
+最新版本为 `0.1.0-preview.4`。只在收到安装或检查更新请求时比较版本。
 先检查当前客户端已启用插件的 plugin.json 或客户端显示的版本。独立技能仅在有可靠版本记录时比较。
 按语义版本比较，已是最新或更高版本则跳到连接检查，不降级。无法读取时告知最新版本和当前版本未知，不假定过期。
 发现旧版时，先告知已装版本和最新版本，询问是否升级。未确认不修改任何文件。
 用户同意后按原安装渠道操作，保留本地配置和授权。
 
-- Codex Git 市场运行 `codex plugin marketplace upgrade vibevideo` 刷新来源。在插件管理中检查更新并重新加载。市场刷新成功不代表已安装插件升级成功。
-- Claude Code Git 市场依次执行 `claude plugin marketplace update vibevideo`、`claude plugin update vibevideo@vibevideo`，重启客户端。
+- Codex Git 市场运行 `codex plugin marketplace upgrade bollovideo` 刷新来源。在插件管理中检查更新并重新加载。市场刷新成功不代表已安装插件升级成功。
+- Claude Code Git 市场依次执行 `claude plugin marketplace update bollovideo`、`claude plugin update bollovideo@bollovideo`，重启客户端。
 - WorkBuddy、Claude 桌面版及离线安装请先保留旧版本，再下载下方新版离线包，按包内说明更新。已有同名本地市场时先核对路径，保留自定义内容。
 
 升级后重新检查实际版本，再执行只读验证。版本不明时只报告可确认的结果。
@@ -22,9 +24,9 @@
 
 有离线包时，跳过 GitHub。保留隐藏目录，完整解压至长期保留的位置，按包内 README.md 安装。
 如果 GitHub 无法访问，请[下载离线包][offline-kit]，校验后按包内 README.md 安装。下载受限时请用户在原页面点击「下载离线包」。
-当前版本 0.1.0-preview.3，SHA-256 为 `699041efa2476548c91de7ed2d2c7b2b07c5b57f402b9599e80762f0302cb999`。校验失败时停止安装。
+当前版本 0.1.0-preview.4，SHA-256 为 `50b6704d472a1dde1d27da905e320525d4a76a91b50d051a5b5e506fdd5487cb`。校验失败时停止安装。
 
-[offline-kit]: https://store.cdn.bollo.video/public/vibevideo-skills/0.1.0-preview.3/vibevideo-0.1.0-preview.3.zip
+[offline-kit]: https://store.cdn.bollo.video/public/vibevideo-skills/0.1.0-preview.4/vibevideo-0.1.0-preview.4.zip
 
 离线安装无需访问 GitHub，使用工具仍需联网。
 
@@ -33,8 +35,8 @@
 已有同源市场时跳过第一行。第一行失败时先处理错误，不要从未知的同名市场继续安装。
 
 ```sh
-codex plugin marketplace add https://github.com/smalltag/vibevideo-skills.git --ref feature/skill-plugin-distribution
-codex plugin add vibevideo@vibevideo
+codex plugin marketplace add https://github.com/smalltag/vibevideo-skills.git --ref main
+codex plugin add bollovideo@bollovideo
 ```
 
 ### Claude
@@ -42,8 +44,8 @@ codex plugin add vibevideo@vibevideo
 Claude Code 使用以下命令。已有同源市场时跳过第一行。第一行失败时停止。
 
 ```sh
-claude plugin marketplace add https://github.com/smalltag/vibevideo-skills.git#feature/skill-plugin-distribution
-claude plugin install vibevideo@vibevideo
+claude plugin marketplace add https://github.com/smalltag/vibevideo-skills.git#main
+claude plugin install bollovideo@bollovideo
 ```
 
 Claude 桌面版在支持自定义插件时，打开 Customize → Plugins，上传离线包内 packages/ 下的 Claude 插件 ZIP。
@@ -51,11 +53,11 @@ Claude 桌面版在支持自定义插件时，打开 Customize → Plugins，上
 ### WorkBuddy
 
 先查看「专家·技能·连接器」中的 BolloVideo 连接器及已有技能。需要独立技能时，将离线包内 packages/ 下的 WorkBuddy 技能 ZIP 解压到用户技能目录。
-macOS 默认目录是 ~/.workbuddy/skills/，保留 vibevideo/SKILL.md 和完整的 vibevideo/references/。重新加载技能。安装技能不会自动创建连接器。
+macOS 默认目录是 ~/.workbuddy/skills/，保留 bollovideo/SKILL.md 和完整的 bollovideo/references/。重新加载技能。安装技能不会自动创建连接器。
 
 ## 2. 安装后在对话中连接账号
 
-安装成功后告知用户安装状态，检查客户端的 vibevideo MCP 连接。已有授权则直接验证。
+安装成功后告知用户安装状态，检查客户端的 bollovideo MCP 连接。已有授权则直接验证。
 若工具未加载，请用户重新加载插件或在新会话继续。请用户亲自在客户端完成授权。
 WorkBuddy 优先使用 BolloVideo 连接器。Codex 可用 codex mcp list 查看状态。
 如出现 Dynamic client registration not supported，请停止重复登录。
@@ -71,7 +73,7 @@ Codex 若需手动配置，先征得用户同意，再把以下配置合并到 c
 由用户安全设置环境变量并重启客户端。测试环境密钥不得用于生产服务。
 
 ```toml
-[mcp_servers.vibevideo]
+[mcp_servers.bollovideo]
 url = "https://mcp.bollo.video/mcp"
 bearer_token_env_var = "VIBEVIDEO_API_KEY"
 ```
@@ -82,4 +84,4 @@ bearer_token_env_var = "VIBEVIDEO_API_KEY"
 有效列表（含空列表）表示已验证素材读取权限。只报告连接状态，不展示素材、链接或个人信息，不生成或修改素材。
 401 提示重新授权，403 提示检查素材读取权限。无法调用时说明尚未验证。公开的模型或工具列表不能证明账号已连接。
 
-[查看插件源码](https://github.com/smalltag/vibevideo-skills/tree/feature/skill-plugin-distribution)
+[查看插件源码](https://github.com/smalltag/vibevideo-skills/tree/main)
