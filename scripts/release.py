@@ -26,7 +26,7 @@ def runtime_files(root, plugin_id):
     return {name: (root / name).read_bytes() for name in [*paths, "OFFLINE.md"]}
 
 
-def release(root=ROOT, plugin_id="vibevideo"):
+def release(root=ROOT, plugin_id="bollovideo"):
     plugin = root / "plugins" / plugin_id
     version = read_json(plugin / ".codex-plugin/plugin.json")["version"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?", version):

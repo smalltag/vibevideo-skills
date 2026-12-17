@@ -8,8 +8,8 @@
 
 ## 维护与构建
 
-- [.agents/plugins/marketplace.json](.agents/plugins/marketplace.json) 和 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) 都指向 `plugins/vibevideo`。
-- 在插件内维护各自的清单，共享 [MCP 配置](plugins/vibevideo/.mcp.json) 和 [skills/vibevideo](plugins/vibevideo/skills/vibevideo)。使用真实文件，避免安装到客户端缓存时丢失跨目录软链接。
+- [.agents/plugins/marketplace.json](.agents/plugins/marketplace.json) 和 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) 都指向 `plugins/bollovideo`。
+- 在插件内维护各自的清单，共享 [MCP 配置](plugins/bollovideo/.mcp.json) 和 [skills/bollovideo](plugins/bollovideo/skills/bollovideo)。使用真实文件，避免安装到客户端缓存时丢失跨目录软链接。
 - 改版本时同步两份插件清单和 Claude 市场条目。构建仅使用 Python 3.10+ 标准库，生成的 ZIP 不提交到仓库。
 
 ```sh
@@ -21,7 +21,7 @@ python3 -m unittest discover -s tests
 
 ```sh
 claude plugin validate . --strict
-claude plugin validate ./plugins/vibevideo --strict
+claude plugin validate ./plugins/bollovideo --strict
 ```
 
 ### Staging / Production
@@ -32,7 +32,7 @@ claude plugin validate ./plugins/vibevideo --strict
 | --- | --- | --- |
 | 站点 | `staging.bollo.video` | `bollo.video` |
 | Git 市场分支 | `staging` | `main` |
-| 市场、插件、MCP 名称 | `vibevideo-staging` | `vibevideo` |
+| 市场、插件、MCP 名称 | `bollovideo-staging` | `bollovideo` |
 | MCP | `https://mcp.staging.bollo.video/mcp` | `https://mcp.bollo.video/mcp` |
 | 个人密钥变量 | `VIBEVIDEO_STAGING_API_KEY` | `VIBEVIDEO_API_KEY` |
 | 存储桶 | `bollo-staging` | `bolloart-prod` |

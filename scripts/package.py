@@ -18,7 +18,7 @@ def write_zip(path, files):
             archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
 
 
-def build(root=ROOT, plugin_id="vibevideo"):
+def build(root=ROOT, plugin_id="bollovideo"):
     plugin = root / "plugins" / plugin_id
     if plugin.is_symlink() or any(p.is_symlink() for p in plugin.rglob("*")):
         raise ValueError("Plugin files must not be symlinks")
@@ -42,8 +42,8 @@ def build(root=ROOT, plugin_id="vibevideo"):
 
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    workbuddy_zip = dist / f"vibevideo-workbuddy-skill-{version}.zip"
-    claude_zip = dist / f"vibevideo-claude-plugin-{version}.zip"
+    workbuddy_zip = dist / f"{plugin_id}-workbuddy-skill-{version}.zip"
+    claude_zip = dist / f"{plugin_id}-claude-plugin-{version}.zip"
     write_zip(workbuddy_zip, shared)
     write_zip(claude_zip, claude)
     return workbuddy_zip, claude_zip

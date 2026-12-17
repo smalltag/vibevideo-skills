@@ -13,7 +13,7 @@ from scripts.release import release, runtime_files
 
 CDN = "https://store.cdn.bollo.video/public/vibevideo-skills/"
 STAGING = "https://bollo-staging.jiangsu-10.zos.ctyun.cn/public/vibevideo-skills/"
-STAGING_ID = "vibevideo-staging"
+STAGING_ID = "bollovideo-staging"
 
 
 def verify(root, bundle, staging=False):
@@ -24,7 +24,7 @@ def verify(root, bundle, staging=False):
     metadata = json.loads(config)
     cdn = STAGING if staging else CDN
     branch = "staging" if staging else "main"
-    plugin = STAGING_ID if staging else "vibevideo"
+    plugin = STAGING_ID if staging else "bollovideo"
     endpoint = "https://mcp.staging.bollo.video/mcp" if staging else "https://mcp.bollo.video/mcp"
     servers = read_json(root / "plugins" / plugin / ".mcp.json")["mcpServers"]
     if servers != {plugin: {"type": "http", "url": endpoint}} or endpoint not in text:
@@ -58,7 +58,7 @@ def verify(root, bundle, staging=False):
 
 def staging_text(text):
     # Keep the GitHub repository, object keys and archive names unchanged.
-    text = re.sub(r"\bvibevideo\b(?!-)", STAGING_ID, text)
+    text = re.sub(r"\bbollovideo\b(?!-)", STAGING_ID, text)
     return (text.replace("BolloVideo", "BolloVideo 测试版")
             .replace("VIBEVIDEO_API_KEY", "VIBEVIDEO_STAGING_API_KEY")
             .replace("https://mcp.bollo.video", "https://mcp.staging.bollo.video")
@@ -75,7 +75,7 @@ def prepare(root=ROOT, env="production"):
     # Render only the same allowlisted files that go into the offline kit.
     with TemporaryDirectory() as tmp:
         source = Path(tmp)
-        for name, data in runtime_files(root, "vibevideo").items():
+        for name, data in runtime_files(root, "bollovideo").items():
             path = source / staging_text(name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(staging_text(data.decode()), encoding="utf-8")

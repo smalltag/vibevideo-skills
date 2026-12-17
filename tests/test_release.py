@@ -20,7 +20,7 @@ class ReleaseTests(unittest.TestCase):
         copy2(ROOT / "OFFLINE.md", self.root / "OFFLINE.md")
 
     def test_offline_bundle_is_complete_and_reproducible(self):
-        (self.root / "plugins/vibevideo/.env").write_text("local")
+        (self.root / "plugins/bollovideo/.env").write_text("local")
         bundle = release(self.root)
         digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
         self.assertEqual(digest, hashlib.sha256(release(self.root).read_bytes()).hexdigest())
@@ -32,8 +32,8 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("README.md", names)
             self.assertIn(".agents/plugins/marketplace.json", names)
             self.assertIn(".claude-plugin/marketplace.json", names)
-            self.assertIn("plugins/vibevideo/.mcp.json", names)
-            self.assertIn("plugins/vibevideo/skills/vibevideo/references/connection.md", names)
+            self.assertIn("plugins/bollovideo/.mcp.json", names)
+            self.assertIn("plugins/bollovideo/skills/bollovideo/references/connection.md", names)
             self.assertEqual(sum(n.endswith(".zip") for n in names), 2)
             self.assertFalse(any(n.endswith(".env") for n in names))
 
@@ -50,14 +50,14 @@ class ReleaseTests(unittest.TestCase):
     def test_staging_git_and_storage_match(self):
         for name in ("INSTALL.md", "install.json"):
             copy2(ROOT / name, self.root / name)
-        (self.root / "plugins/vibevideo/.env").write_text("private")
+        (self.root / "plugins/bollovideo/.env").write_text("private")
         output = prepare(self.root, "staging")
         git, storage = output / "git", output / "storage"
         guide = (storage / "skills.md").read_text()
         self.assertEqual(guide, (git / "INSTALL.md").read_text())
         self.assertFalse(list(git.rglob(".env")))
         for value in ("--ref staging", ".git#staging", "https://staging.bollo.video",
-                      "VIBEVIDEO_STAGING_API_KEY", "vibevideo-staging@vibevideo-staging",
+                      "VIBEVIDEO_STAGING_API_KEY", "bollovideo-staging@bollovideo-staging",
                       "bollo-staging.jiangsu-10.zos.ctyun.cn"):
             self.assertIn(value, guide)
         bundle = next(storage.glob("*.zip"))
@@ -68,8 +68,8 @@ class ReleaseTests(unittest.TestCase):
                     key = f"{bundle.stem}/{path.relative_to(git).as_posix()}"
                     self.assertEqual(archive.read(key), path.read_bytes())
         self.assertIn("https://mcp.staging.bollo.video/mcp",
-                      (git / "plugins/vibevideo-staging/.mcp.json").read_text())
-        self.assertNotIn("staging", (self.root / "plugins/vibevideo/.mcp.json").read_text())
+                      (git / "plugins/bollovideo-staging/.mcp.json").read_text())
+        self.assertNotIn("staging", (self.root / "plugins/bollovideo/.mcp.json").read_text())
 
     def test_production_rejects_staging_branch(self):
         for name in ("INSTALL.md", "install.json"):

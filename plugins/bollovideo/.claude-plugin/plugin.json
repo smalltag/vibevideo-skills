@@ -1,6 +1,6 @@
 {
-  "name": "vibevideo",
-  "version": "0.1.0-preview.3",
+  "name": "bollovideo",
+  "version": "0.1.0-preview.4",
   "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
   "author": {
     "name": "BolloVideo"
