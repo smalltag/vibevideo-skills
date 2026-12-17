@@ -1,4 +1,4 @@
-# BolloVideo 本地安装
+# BolloVideo 测试版 本地安装
 
 这份安装包支持 Codex、Claude 和 WorkBuddy。安装文件已全部包含在内，使用生成及素材工具仍需联网并完成账号授权。
 
@@ -12,14 +12,14 @@
 
 ```sh
 codex plugin marketplace add "$PWD"
-codex plugin add bollovideo@bollovideo
+codex plugin add bollovideo-staging@bollovideo-staging
 ```
 
 ### Claude Code
 
 ```sh
 claude plugin marketplace add "$PWD"
-claude plugin install bollovideo@bollovideo
+claude plugin install bollovideo-staging@bollovideo-staging
 ```
 
 如果已从其他来源登记同名市场，请检查来源，避免重复安装或覆盖。更新时保留原目录，待新版本验证成功后再切换来源。
@@ -30,10 +30,10 @@ claude plugin install bollovideo@bollovideo
 
 ## WorkBuddy
 
-优先复用已授权的 BolloVideo 连接器。需要单独安装技能时，将 `packages/` 下的 WorkBuddy 技能 ZIP 解压至当前用户的技能目录，保留 `bollovideo/SKILL.md` 和 `bollovideo/references/`。macOS 默认目录为 `~/.workbuddy/skills/`。
+优先复用已授权的 BolloVideo 测试版 连接器。需要单独安装技能时，将 `packages/` 下的 WorkBuddy 技能 ZIP 解压至当前用户的技能目录，保留 `bollovideo-staging/SKILL.md` 和 `bollovideo-staging/references/`。macOS 默认目录为 `~/.workbuddy/skills/`。
 
 ## 安装后的对话
 
-安装助手继续按[连接检查](plugins/bollovideo/skills/bollovideo/references/connection.md)引导用户在客户端完成授权。若新工具尚未加载，请在新会话中发送「用 BolloVideo 检查账号连接，只验证素材读取权限，不展示素材或提交任务」。
+安装助手继续按[连接检查](plugins/bollovideo-staging/skills/bollovideo-staging/references/connection.md)引导用户在客户端完成授权。若新工具尚未加载，请在新会话中发送「用 BolloVideo 测试版 检查账号连接，只验证素材读取权限，不展示素材或提交任务」。
 
 只在受保护的 `list_assets` 返回有效列表后确认素材读取权限。公开能力查询不证明账号已连接。不要将密钥发到聊天中。

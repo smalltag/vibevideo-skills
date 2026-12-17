@@ -1,20 +1,20 @@
 {
-  "name": "bollovideo",
+  "name": "bollovideo-staging",
   "owner": {
-    "name": "BolloVideo"
+    "name": "BolloVideo 测试版"
   },
   "plugins": [
     {
-      "name": "bollovideo",
+      "name": "bollovideo-staging",
       "version": "0.1.0-preview.4",
-      "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
+      "description": "BolloVideo 测试版 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
       "author": {
-        "name": "BolloVideo"
+        "name": "BolloVideo 测试版"
       },
-      "source": "./plugins/bollovideo"
+      "source": "./plugins/bollovideo-staging"
     }
   ],
   "metadata": {
-    "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。"
+    "description": "BolloVideo 测试版 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。"
   }
 }

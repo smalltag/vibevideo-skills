@@ -1,8 +1,8 @@
 {
-  "guideUrl": "https://store.cdn.bollo.video/public/vibevideo-skills/skills.md",
+  "guideUrl": "https://bollo-staging.jiangsu-10.zos.ctyun.cn/public/vibevideo-skills/skills.md",
   "instructions": {
-    "zh": "请按这份说明为当前客户端安装 BolloVideo Skills。\n{guideUrl}\n安装后请在对话中引导我连接账号，只读验证，不生成或修改素材。",
-    "en": "Read {guideUrl} and install the creative tools for this client only. Guide me through account connection and a read-only check. Do not generate or modify assets.",
-    "ja": "{guideUrl} を読み、現在のクライアントだけに制作スキルをインストールしてください。アカウント接続と読み取り専用の確認を案内し、素材は生成・変更しないでください。"
+    "zh": "【测试环境】请按这份说明为当前客户端安装 BolloVideo Skills。\n{guideUrl}\n安装后请在对话中引导我连接账号，只读验证，不生成或修改素材。",
+    "en": "[Staging] Read {guideUrl} and install the creative tools for this client only. Guide me through account connection and a read-only check. Do not generate or modify assets.",
+    "ja": "【テスト環境】{guideUrl} を読み、現在のクライアントだけに制作スキルをインストールしてください。アカウント接続と読み取り専用の確認を案内し、素材は生成・変更しないでください。"
   }
 }

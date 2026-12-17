@@ -1,14 +1,14 @@
 {
-  "name": "bollovideo",
+  "name": "bollovideo-staging",
   "interface": {
-    "displayName": "BolloVideo"
+    "displayName": "BolloVideo 测试版"
   },
   "plugins": [
     {
-      "name": "bollovideo",
+      "name": "bollovideo-staging",
       "source": {
         "source": "local",
-        "path": "./plugins/bollovideo"
+        "path": "./plugins/bollovideo-staging"
       },
       "policy": {
         "installation": "AVAILABLE",

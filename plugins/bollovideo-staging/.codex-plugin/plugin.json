@@ -1,11 +1,11 @@
 {
-  "name": "bollovideo",
+  "name": "bollovideo-staging",
   "version": "0.1.0-preview.4",
-  "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
+  "description": "BolloVideo 测试版 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "BolloVideo",
+    "displayName": "BolloVideo 测试版",
     "shortDescription": "图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场",
     "category": "Creativity",
     "brandColor": "#DDFA78"
