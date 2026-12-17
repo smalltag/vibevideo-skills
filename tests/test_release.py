@@ -46,3 +46,35 @@ class ReleaseTests(unittest.TestCase):
         (self.root / "OFFLINE.md").write_text("changed")
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             prepare(self.root)
+
+    def test_staging_git_and_storage_match(self):
+        for name in ("INSTALL.md", "install.json"):
+            copy2(ROOT / name, self.root / name)
+        (self.root / "plugins/vibevideo/.env").write_text("private")
+        output = prepare(self.root, "staging")
+        git, storage = output / "git", output / "storage"
+        guide = (storage / "skills.md").read_text()
+        self.assertEqual(guide, (git / "INSTALL.md").read_text())
+        self.assertFalse(list(git.rglob(".env")))
+        for value in ("--ref staging", ".git#staging", "https://staging.bollo.video",
+                      "VIBEVIDEO_STAGING_API_KEY", "vibevideo-staging@vibevideo-staging",
+                      "bollo-staging.jiangsu-10.zos.ctyun.cn"):
+            self.assertIn(value, guide)
+        bundle = next(storage.glob("*.zip"))
+        self.assertIn(hashlib.sha256(bundle.read_bytes()).hexdigest(), guide)
+        with ZipFile(bundle) as archive:
+            for path in (git / "plugins").rglob("*"):
+                if path.is_file():
+                    key = f"{bundle.stem}/{path.relative_to(git).as_posix()}"
+                    self.assertEqual(archive.read(key), path.read_bytes())
+        self.assertIn("https://mcp.staging.bollo.video/mcp",
+                      (git / "plugins/vibevideo-staging/.mcp.json").read_text())
+        self.assertNotIn("staging", (self.root / "plugins/vibevideo/.mcp.json").read_text())
+
+    def test_production_rejects_staging_branch(self):
+        for name in ("INSTALL.md", "install.json"):
+            copy2(ROOT / name, self.root / name)
+        guide = self.root / "INSTALL.md"
+        guide.write_text(guide.read_text().replace("--ref main", "--ref staging"))
+        with self.assertRaisesRegex(ValueError, "branch"):
+            prepare(self.root)

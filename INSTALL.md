@@ -33,7 +33,7 @@
 已有同源市场时跳过第一行。第一行失败时先处理错误，不要从未知的同名市场继续安装。
 
 ```sh
-codex plugin marketplace add https://github.com/smalltag/vibevideo-skills.git --ref feature/skill-plugin-distribution
+codex plugin marketplace add https://github.com/smalltag/vibevideo-skills.git --ref main
 codex plugin add vibevideo@vibevideo
 ```
 
@@ -42,7 +42,7 @@ codex plugin add vibevideo@vibevideo
 Claude Code 使用以下命令。已有同源市场时跳过第一行。第一行失败时停止。
 
 ```sh
-claude plugin marketplace add https://github.com/smalltag/vibevideo-skills.git#feature/skill-plugin-distribution
+claude plugin marketplace add https://github.com/smalltag/vibevideo-skills.git#main
 claude plugin install vibevideo@vibevideo
 ```
 
@@ -82,4 +82,4 @@ bearer_token_env_var = "VIBEVIDEO_API_KEY"
 有效列表（含空列表）表示已验证素材读取权限。只报告连接状态，不展示素材、链接或个人信息，不生成或修改素材。
 401 提示重新授权，403 提示检查素材读取权限。无法调用时说明尚未验证。公开的模型或工具列表不能证明账号已连接。
 
-[查看插件源码](https://github.com/smalltag/vibevideo-skills/tree/feature/skill-plugin-distribution)
+[查看插件源码](https://github.com/smalltag/vibevideo-skills/tree/main)
