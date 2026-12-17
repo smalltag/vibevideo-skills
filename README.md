@@ -26,9 +26,23 @@ claude plugin validate ./plugins/vibevideo --strict
 
 ### 发布到静态存储
 
-1. 修改插件内容和版本后运行 `python3 -m scripts.release`。将生成的版本号、SHA-256、对应版本 ZIP 的 CDN 地址更新到根目录 INSTALL.md，保留 Markdown 中的 `[offline-kit]:` 引用。复制文案或说明地址变更才需要调整 install.json。
-2. 提交并推送 GitHub。从干净的目标提交运行 `python3 -m scripts.publish_check`。校验通过后从 dist/releases/ 对应版本目录取产物。预览使用 feature/skill-plugin-distribution，正式发布前将文档中的市场来源切到正式引用。
-3. 先将 ZIP 和 SHA256SUMS 上传到 public/vibevideo-skills/ 下的新版本目录。不要覆盖旧版。下载校验成功后，将校验产生的 skills.md 和 install.json 原样同步到 public/vibevideo-skills/ 根目录，先更新说明，最后更新配置。两份文件建议缓存 60 秒，使用 UTF-8 文本和 JSON。只允许可信发布人修改。
-4. 回读 CDN 比对两个文件和 GitHub 提交。官网的下载按钮与客户端使用同一个 offline-kit 引用。回滚时重新发布历史提交的说明与配置。已安装的插件仍需在客户端确认升级或回退。
+当前采用手动发布。以下步骤使用 production 的存储路径。发布前先核对下方的环境配置。
 
-当前为手动发布，没有配置自动写入生产存储的 GitHub Actions。只修改安装说明或文案，无需改动已发布的 ZIP。
+1. 修改插件后同步更新版本，运行 `python3 -m scripts.release`。把版本号、SHA-256 和 ZIP 的 CDN 地址写入 `INSTALL.md`，保留 `[offline-kit]:` 引用。仅修改安装说明或复制文案时，可以沿用已发布的 ZIP。
+2. 提交并推送到 GitHub。在工作区干净的目标提交上运行 `python3 -m scripts.publish_check`，从 `dist/releases/<版本号>/` 取出校验通过的产物。
+3. 将新版本的 ZIP 和 `SHA256SUMS` 上传到 `public/vibevideo-skills/<版本号>/`，保留历史版本。下载并校验 ZIP 后，依次将 `skills.md` 和 `install.json` 上传到 `public/vibevideo-skills/`。两份文件建议缓存 60 秒，仅允许可信发布人修改。
+4. 从 CDN 回读安装说明和配置，与本次构建产物比对。确认官网和客户端通过同一个 `[offline-kit]` 引用下载离线包。回滚时恢复历史版本的说明和配置，已安装的插件仍需在客户端确认回退。
+
+### Staging / Production
+
+下表是计划采用的分发配置。安装页按环境读取对应目录的 `install.json`，再通过 `guideUrl` 获取安装说明。
+
+| 环境 | 安装页所在站点 | 插件市场分支 | MCP 地址 | CDN 目录 |
+| --- | --- | --- | --- | --- |
+| Staging | `staging.bollo.video` | `staging` | `https://mcp.staging.bollo.video/mcp` | `public/vibevideo-skills/staging/` |
+| Production | `bollo.video` | `main` | `https://mcp.bollo.video/mcp` | `public/vibevideo-skills/` |
+
+**当前限制**：插件和离线包固定连接 production，发布脚本也只校验 production 的 CDN 路径。仅从 staging 网站安装仍会连接生产服务，请勿使用测试凭证。
+
+- **Staging 验收**前，先接入独立的市场分支、安装说明和离线包，核对 Git 安装和离线安装的 MCP 地址均指向 staging。
+- **Production 发布**前，确认验收通过的代码已合入 `main`，并将 `INSTALL.md` 中 Codex、Claude 的市场来源和源码链接从当前 PR 分支切换到 `main`。发布校验尚未检查 Git 分支。
