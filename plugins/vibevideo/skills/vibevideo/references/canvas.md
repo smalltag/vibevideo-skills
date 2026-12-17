@@ -1,5 +1,7 @@
 # 无限画布
 
+先检查客户端是否支持画布授权，并确认当前账号可访问目标画布。若缺少授权，按[连接检查](connection.md)处理，未授权前停止画布操作。
+
 1. 已有项目用 `canvas_find`、`canvas_open` 确认目标，重名时请用户选择。明确需要新项目才用 `canvas_create`。保存 `canvas_ref`，返回 `canvas_url`。
 2. 用 `canvas_read_graph` 读节点与连线，`canvas_read_node` 查目标节点内容和版本。处理操作查 `canvas_get_operation_capabilities`，图像或视频生成查 `canvas_get_generation_options`。
 3. 素材用 [素材和任务](transfers.md) 的画布流程。用 `canvas_create_text_node`、`canvas_update_text_node` 写分镜。用 `canvas_create_generation_node`、`canvas_update_generation_node` 保存各镜头配置。按需用 `canvas_add_reference_node_for_node`、`canvas_remove_reference_node_for_node` 调整指定参考关系。

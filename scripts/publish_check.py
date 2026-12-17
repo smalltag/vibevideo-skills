@@ -13,16 +13,16 @@ CDN = "https://store.cdn.bollo.video/public/vibevideo-skills/"
 def prepare(root=ROOT):
     bundle = release(root)
     version = bundle.parent.name
-    guide = (root / "skills.md").read_bytes()
+    guide = (root / "INSTALL.md").read_bytes()
     config = (root / "install.json").read_bytes()
     text = guide.decode("utf-8")
     metadata = json.loads(config)
     links = re.findall(r"^\[offline-kit\]:[ \t]+(\S+)$", text, re.M)
     if links != [f"{CDN}{version}/{bundle.name}"]:
-        raise ValueError("Update the offline-kit URL in skills.md")
+        raise ValueError("Update the offline-kit URL in INSTALL.md")
     digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
     if f"`{digest}`" not in text or f"最新版本为 `{version}`" not in text:
-        raise ValueError("Update the version and SHA-256 in skills.md")
+        raise ValueError("Update the version and SHA-256 in INSTALL.md")
     if metadata["guideUrl"] != CDN + "skills.md":
         raise ValueError("Unexpected public guide URL")
     for locale in ("zh", "en", "ja"):

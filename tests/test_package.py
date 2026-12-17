@@ -27,6 +27,16 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(self.plugin / manifest["mcpServers"], self.plugin / ".mcp.json")
         self.assertEqual(self.plugin / manifest["skills"], self.plugin / "skills")
 
+    def test_install_page_capabilities(self):
+        codex = read_json(self.plugin / ".codex-plugin/plugin.json")
+        claude = read_json(self.plugin / ".claude-plugin/plugin.json")
+        self.assertEqual(codex["interface"]["displayName"], "BolloVideo")
+        self.assertEqual(codex["description"], claude["description"])
+        skill = (self.plugin / "skills/vibevideo/SKILL.md").read_text()
+        for label in ("图片生成", "视频生成", "音乐生成", "剧本模式", "无限画布", "技能广场"):
+            self.assertIn(label, codex["description"])
+            self.assertIn(f"[{label}](references/", skill)
+
     def test_archives_share_instructions_and_resolve_references(self):
         wb, cc = build(self.root)
         with ZipFile(wb) as workbuddy, ZipFile(cc) as claude:

@@ -1,4 +1,4 @@
-# VibeVideo Skills · Bollo 安装说明
+# BolloVideo Skills 安装说明
 
 仅在用户明确要求安装时执行。请使用用户的语言回复，只安装当前会话所属的客户端。
 先检查同源插件和连接。已安装则先检查版本，不覆盖其他来源的同名市场、插件或配置。
@@ -6,7 +6,7 @@
 
 ## 检查更新
 
-最新版本为 `0.1.0-preview.2`。只在收到安装或检查更新请求时比较版本。
+最新版本为 `0.1.0-preview.3`。只在收到安装或检查更新请求时比较版本。
 先检查当前客户端已启用插件的 plugin.json 或客户端显示的版本。独立技能仅在有可靠版本记录时比较。
 按语义版本比较，已是最新或更高版本则跳到连接检查，不降级。无法读取时告知最新版本和当前版本未知，不假定过期。
 发现旧版时，先告知已装版本和最新版本，询问是否升级。未确认不修改任何文件。
@@ -22,9 +22,9 @@
 
 有离线包时，跳过 GitHub。保留隐藏目录，完整解压至长期保留的位置，按包内 README.md 安装。
 如果 GitHub 无法访问，请[下载离线包][offline-kit]，校验后按包内 README.md 安装。下载受限时请用户在原页面点击「下载离线包」。
-当前版本 0.1.0-preview.2，SHA-256 为 `ac6f5367fd558547e6af4c85ea2196162946a61329a9c6d363a067d87b316f65`。校验失败时停止安装。
+当前版本 0.1.0-preview.3，SHA-256 为 `699041efa2476548c91de7ed2d2c7b2b07c5b57f402b9599e80762f0302cb999`。校验失败时停止安装。
 
-[offline-kit]: https://store.cdn.bollo.video/public/vibevideo-skills/0.1.0-preview.2/vibevideo-0.1.0-preview.2.zip
+[offline-kit]: https://store.cdn.bollo.video/public/vibevideo-skills/0.1.0-preview.3/vibevideo-0.1.0-preview.3.zip
 
 离线安装无需访问 GitHub，使用工具仍需联网。
 
@@ -60,8 +60,7 @@ macOS 默认目录是 ~/.workbuddy/skills/，保留 vibevideo/SKILL.md 和完整
 WorkBuddy 优先使用 BolloVideo 连接器。Codex 可用 codex mcp list 查看状态。
 如出现 Dynamic client registration not supported，请停止重复登录。
 
-仅在客户端支持配置个人密钥且站点已开通时，按用户安装来源选择官网 https://bollo.video 或 https://vibevideo.io ，
-向用户提供该官网上的对应授权页面，由用户登录并决定是否创建密钥。
+仅在客户端支持配置个人密钥且站点已开通时，向用户提供 https://bollo.video 上的对应授权页面，由用户登录并决定是否创建密钥。
 
 - Codex  /zh/skills/authorize?platform=codex
 - Claude Code  /zh/skills/authorize?platform=claude_code

@@ -1,4 +1,4 @@
-"""Build Claude and WorkBuddy archives from the shared VibeVideo Skill."""
+"""Build Claude and WorkBuddy archives from the shared BolloVideo Skill."""
 
 import json
 from pathlib import Path

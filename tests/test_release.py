@@ -38,11 +38,11 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(any(n.endswith(".env") for n in names))
 
     def test_guide_matches_bundle_and_is_copied_verbatim(self):
-        for name in ("skills.md", "install.json"):
+        for name in ("INSTALL.md", "install.json"):
             copy2(ROOT / name, self.root / name)
         folder = prepare(self.root)
-        for name in ("skills.md", "install.json"):
-            self.assertEqual((folder / name).read_bytes(), (ROOT / name).read_bytes())
+        self.assertEqual((folder / "skills.md").read_bytes(), (ROOT / "INSTALL.md").read_bytes())
+        self.assertEqual((folder / "install.json").read_bytes(), (ROOT / "install.json").read_bytes())
         (self.root / "OFFLINE.md").write_text("changed")
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             prepare(self.root)

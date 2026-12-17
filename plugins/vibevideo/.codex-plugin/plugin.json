@@ -1,12 +1,12 @@
 {
   "name": "vibevideo",
-  "version": "0.1.0-preview.2",
-  "description": "使用 VibeVideo 生成图像、视频、音乐，操作画布与查询任务。",
+  "version": "0.1.0-preview.3",
+  "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "VibeVideo",
-    "shortDescription": "让 AI 助手生成图片、视频和音乐，在画布中编排镜头。",
+    "displayName": "BolloVideo",
+    "shortDescription": "图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场",
     "category": "Creativity",
     "brandColor": "#DDFA78"
   }

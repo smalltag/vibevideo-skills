@@ -40,7 +40,7 @@ def release(root=ROOT):
     digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
     (release_dir / "SHA256SUMS").write_text(f"{digest}  {bundle.name}\n", encoding="utf-8")
     readme = (
-        f"# VibeVideo {version}\n\n"
+        f"# BolloVideo {version}\n\n"
         f"下载同目录的 [{bundle.name}]({bundle.name})，验证 SHA-256 后解压。"
         f"如果摘要不匹配，停止安装。\n\n`{digest}`\n\n"
         "进入解压后的目录，以下路径均相对于该目录。\n\n"

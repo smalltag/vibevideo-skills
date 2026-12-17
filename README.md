@@ -1,10 +1,10 @@
-# VibeVideo Skills
+# BolloVideo Skills
 
-将 VibeVideo 加到 Codex、Claude 或 WorkBuddy，生成图片、视频和音乐，或在画布中编排镜头。
+将 BolloVideo 加到 Codex、Claude 或 WorkBuddy，使用图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。
 
-[安装、升级与连接账号](skills.md) · [本地离线安装](OFFLINE.md)
+[安装、升级与连接账号](INSTALL.md) · [本地离线安装](OFFLINE.md)
 
-`skills.md` 是网站与 Agent 共用的在线安装说明，和插件内的 `SKILL.md` 分开维护。后者负责已安装后的工具调度。ZIP 内的 README.md 来自 OFFLINE.md，不依赖 GitHub。
+`INSTALL.md` 发布为 CDN 上的 `skills.md`，是网站与 Agent 共用的在线安装说明，和插件内的 `SKILL.md` 分开维护。后者负责已安装后的工具调度。ZIP 内的 README.md 来自 OFFLINE.md，不依赖 GitHub。
 
 ## 维护与构建
 
@@ -26,7 +26,7 @@ claude plugin validate ./plugins/vibevideo --strict
 
 ### 发布到静态存储
 
-1. 修改插件内容和版本后运行 `python3 -m scripts.release`。将生成的版本号、SHA-256、对应版本 ZIP 的 CDN 地址更新到根目录 skills.md，保留 Markdown 中的 `[offline-kit]:` 引用。复制文案或说明地址变更才需要调整 install.json。
+1. 修改插件内容和版本后运行 `python3 -m scripts.release`。将生成的版本号、SHA-256、对应版本 ZIP 的 CDN 地址更新到根目录 INSTALL.md，保留 Markdown 中的 `[offline-kit]:` 引用。复制文案或说明地址变更才需要调整 install.json。
 2. 提交并推送 GitHub。从干净的目标提交运行 `python3 -m scripts.publish_check`。校验通过后从 dist/releases/ 对应版本目录取产物。预览使用 feature/skill-plugin-distribution，正式发布前将文档中的市场来源切到正式引用。
 3. 先将 ZIP 和 SHA256SUMS 上传到 public/vibevideo-skills/ 下的新版本目录。不要覆盖旧版。下载校验成功后，将校验产生的 skills.md 和 install.json 原样同步到 public/vibevideo-skills/ 根目录，先更新说明，最后更新配置。两份文件建议缓存 60 秒，使用 UTF-8 文本和 JSON。只允许可信发布人修改。
 4. 回读 CDN 比对两个文件和 GitHub 提交。官网的下载按钮与客户端使用同一个 offline-kit 引用。回滚时重新发布历史提交的说明与配置。已安装的插件仍需在客户端确认升级或回退。

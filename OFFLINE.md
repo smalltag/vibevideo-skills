@@ -1,4 +1,4 @@
-# VibeVideo 本地安装
+# BolloVideo 本地安装
 
 这份安装包支持 Codex、Claude 和 WorkBuddy。安装文件已全部包含在内，使用生成及素材工具仍需联网并完成账号授权。
 
@@ -34,6 +34,6 @@ claude plugin install vibevideo@vibevideo
 
 ## 安装后的对话
 
-安装助手继续按[连接检查](plugins/vibevideo/skills/vibevideo/references/connection.md)引导用户在客户端完成授权。若新工具尚未加载，请在新会话中发送「用 VibeVideo 检查账号连接，只验证素材读取权限，不展示素材或提交任务」。
+安装助手继续按[连接检查](plugins/vibevideo/skills/vibevideo/references/connection.md)引导用户在客户端完成授权。若新工具尚未加载，请在新会话中发送「用 BolloVideo 检查账号连接，只验证素材读取权限，不展示素材或提交任务」。
 
 只在受保护的 `list_assets` 返回有效列表后确认素材读取权限。公开能力查询不证明账号已连接。不要将密钥发到聊天中。

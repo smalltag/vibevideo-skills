@@ -1,20 +1,20 @@
 {
   "name": "vibevideo",
   "owner": {
-    "name": "VibeVideo"
+    "name": "BolloVideo"
   },
   "plugins": [
     {
       "name": "vibevideo",
-      "version": "0.1.0-preview.2",
-      "description": "使用 VibeVideo 生成图像、视频、音乐，操作画布与查询任务。",
+      "version": "0.1.0-preview.3",
+      "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
       "author": {
-        "name": "VibeVideo"
+        "name": "BolloVideo"
       },
       "source": "./plugins/vibevideo"
     }
   ],
   "metadata": {
-    "description": "VibeVideo 图像、视频、音乐与画布创作插件"
+    "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。"
   }
 }
