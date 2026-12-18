@@ -1,5 +1,6 @@
 """Install a rendered marketplace into an isolated Codex home and discover local tools."""
 
+import errno
 import json
 import os
 import shutil
@@ -76,6 +77,8 @@ if __name__ == "__main__":
                 temp.cleanup()
                 break
             except OSError as error:
-                if getattr(error, "winerror", None) not in (5, 32, 145) or attempt == 30:
+                busy = (getattr(error, "winerror", None) in (5, 32, 145)
+                        or error.errno in (errno.ENOTEMPTY, errno.ENOENT))
+                if not busy or attempt == 30:
                     raise
                 time.sleep(1)
