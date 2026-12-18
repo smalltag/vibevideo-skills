@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "bollovideo-staging": {
+      "type": "http",
+      "url": "https://mcp.staging.bollo.video/mcp"
+    },
+    "bollovideo-staging-local": {
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "cwd": "./",
+      "startup_timeout_sec": 25,
+      "tool_timeout_sec": 100,
+      "args": ["-I", "-S", "bridge.py"]
+    }
+  }
+}
