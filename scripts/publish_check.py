@@ -9,19 +9,19 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.package import ROOT, read_json
-from scripts.release import release, runtime_files
+from scripts.release import STAGING_RUNTIME, release, runtime_files
 
 CDN = "https://store.cdn.bollo.video/public/vibevideo-skills/"
 STAGING = "https://bollo-staging.jiangsu-10.zos.ctyun.cn/public/vibevideo-skills/"
 STAGING_ID = "bollovideo-staging"
-STAGING_VERSION = "0.1.0-preview.5"
+STAGING_VERSION = "0.1.0-preview.6"
 
 
 def verify(root, bundle, staging=False):
     version = bundle.parent.name
     guide = (root / "INSTALL.md").read_bytes()
     config = (root / "install.json").read_bytes()
-    text = guide.decode("utf-8")
+    text = guide.decode("utf-8").replace("\r\n", "\n")
     metadata = json.loads(config)
     cdn = STAGING if staging else CDN
     branch = "staging" if staging else "main"
@@ -35,10 +35,12 @@ def verify(root, bundle, staging=False):
         manifest = read_json(directory / ".codex-plugin/plugin.json")
         codex = read_json(directory / ".codex-mcp.json")["mcpServers"]
         local = codex.get(STAGING_ID + "-local", {})
+        required_env = {"DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SYSTEMROOT", "TEMP", "TMP"}
         if (manifest["mcpServers"] != "./.codex-mcp.json" or codex.get(plugin) != servers[plugin]
                 or set(codex) != {plugin, STAGING_ID + "-local"}
-                or local.get("command") != "/usr/bin/python3" or local.get("cwd") != "./"
-                or local.get("args") != ["-I", "-S", "bridge.py"] or "connect_account" not in text):
+                or local.get("command") != "./bridge" or local.get("cwd") != "./"
+                or local.get("args") or "connect_account" not in text
+                or not required_env.issubset(local.get("env_vars", []))):
             raise ValueError("Invalid staging Codex pairing configuration")
     repo = "https://github.com/smalltag/vibevideo-skills"
     for ref in (f".git --ref {branch}", f".git#{branch}", f"/tree/{branch})"):
@@ -81,12 +83,13 @@ def add_codex_pairing(root, source):
     """Overlay the preview only. Keep production and the Claude HTTP transport unchanged."""
     plugin = source / "plugins" / STAGING_ID
     skill = plugin / "skills" / STAGING_ID
-    for name in (".codex-mcp.json", "bridge.py", "connection.md"):
+    for name in (*STAGING_RUNTIME, "connection.md"):
         path = root / "staging" / name
         if path.resolve() != root.resolve() / "staging" / name:
             raise ValueError("Refusing linked staging input")
-    for name in (".codex-mcp.json", "bridge.py"):
+    for name in STAGING_RUNTIME:
         shutil.copyfile(root / "staging" / name, plugin / name)
+    (plugin / "bridge").chmod(0o755)
     # Let the owner pair after installation instead of starting HTTP login immediately.
     market = source / ".agents/plugins/marketplace.json"
     obj = read_json(market)
@@ -107,9 +110,14 @@ def add_codex_pairing(root, source):
     entry = skill / "SKILL.md"
     entry.write_text(entry.read_text().replace("以及连接账号", "以及使用一次性连接码连接账号")
                      .replace("通过宿主", "遇到连接指令先阅读 [连接检查](references/connection.md)。"
-                              "macOS Codex 配对后仅使用 bollovideo-staging-local，不自动切换账号。\n\n通过宿主"))
+                              "Codex 配对后仅使用 bollovideo-staging-local，不自动切换账号。\n\n通过宿主"))
     offline = source / "OFFLINE.md"
-    offline.write_text(offline.read_text().replace("## 安装后的对话", "## 安装后的对话\n\n" + note))
+    offline.write_text(offline.read_text(encoding="utf-8")
+                       .replace("以下示例使用 macOS 或 Linux。", "Codex 命令也适用于 Windows PowerShell。")
+                       .replace("### Codex\n", "### Codex\n\nmacOS 和 Linux 请使用保留执行权限的解压方式。"
+                                "安装前若启动器缺少执行权限，仅对已校验的包运行 "
+                                "`chmod +x plugins/bollovideo-staging/bridge`。\n")
+                       .replace("## 安装后的对话", note + "\n## 其他客户端的安装后对话"), encoding="utf-8")
     return note
 
 
@@ -130,9 +138,10 @@ def prepare(root=ROOT, env="production"):
         bundle = release(source, STAGING_ID)
         guide = staging_text((root / "INSTALL.md").read_text(encoding="utf-8"))
         base_version = read_json(root / "plugins/bollovideo/.codex-plugin/plugin.json")["version"]
-        guide = guide.replace(base_version, STAGING_VERSION)
+        guide = guide.replace(base_version, STAGING_VERSION).replace(
+            "以下终端示例适用于 macOS 和 Linux。", "以下终端示例适用于 macOS 和 Linux，Codex 命令也适用于 Windows PowerShell。")
         guide = guide.replace("## 2. 安装后在对话中连接账号", "## 2. 安装后在对话中连接账号\n\n"
-                              + note.replace("## macOS", "### macOS") + "\n### 其他连接方式")
+                              + note.replace("## Codex", "### Codex") + "\n### 其他连接方式")
         guide = guide.replace("--ref main", "--ref staging").replace(".git#main", ".git#staging")
         guide = guide.replace("/tree/main", "/tree/staging")
         digest = hashlib.sha256(bundle.read_bytes()).hexdigest()

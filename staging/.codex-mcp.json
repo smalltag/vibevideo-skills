@@ -6,11 +6,14 @@
     },
     "bollovideo-staging-local": {
       "type": "stdio",
-      "command": "/usr/bin/python3",
+      "command": "./bridge",
       "cwd": "./",
       "startup_timeout_sec": 25,
       "tool_timeout_sec": 100,
-      "args": ["-I", "-S", "bridge.py"]
+      "env_vars": [
+        "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "DISPLAY", "WAYLAND_DISPLAY",
+        "SYSTEMROOT", "TEMP", "TMP"
+      ]
     }
   }
 }

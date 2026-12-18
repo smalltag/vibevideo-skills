@@ -1,0 +1,17 @@
+#!/bin/sh
+# Codex sets cwd to the installed plugin. Do not use interpreters from the workspace.
+set -eu
+if [ "$(/usr/bin/uname -s)" = Darwin ]; then
+    # Preserve the original Keychain identity without triggering the developer tools installer.
+    if /usr/bin/xcode-select -p >/dev/null 2>&1 && [ -x /usr/bin/python3 ]; then
+        exec /usr/bin/python3 -I -S bridge.py
+    fi
+elif [ -x /usr/bin/python3 ]; then
+    exec /usr/bin/python3 -I -S bridge.py
+fi
+runtime="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+if [ -x "$runtime" ]; then
+    exec "$runtime" -I -S bridge.py
+fi
+echo 'BolloVideo requires Python 3.9+ from the OS or Codex runtime.' >&2
+exit 1

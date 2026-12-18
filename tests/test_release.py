@@ -6,8 +6,8 @@ from shutil import copy2, copytree
 from zipfile import ZipFile
 
 from scripts.package import ROOT, read_json
-from scripts.release import release
-from scripts.publish_check import prepare
+from scripts.release import STAGING_RUNTIME, release
+from scripts.publish_check import add_codex_pairing, prepare
 
 
 class ReleaseTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIsNone(archive.testzip())
             names = [n.split("/", 1)[1] for n in archive.namelist()]
             self.assertIn("README.md", names)
-            self.assertFalse(any(n.endswith(("bridge.py", ".codex-mcp.json")) for n in names))
+            self.assertFalse(any(Path(n).name in STAGING_RUNTIME for n in names))
             self.assertIn(".agents/plugins/marketplace.json", names)
             self.assertIn(".claude-plugin/marketplace.json", names)
             self.assertIn("plugins/bollovideo/.mcp.json", names)
@@ -62,7 +62,12 @@ class ReleaseTests(unittest.TestCase):
                       "bollo-staging.jiangsu-10.zos.ctyun.cn"):
             self.assertIn(value, guide)
         plugin = git / "plugins/bollovideo-staging"
-        self.assertEqual((plugin / "bridge.py").read_bytes(), (ROOT / "staging/bridge.py").read_bytes())
+        for file in STAGING_RUNTIME:
+            self.assertEqual((plugin / file).read_bytes(), (ROOT / "staging" / file).read_bytes())
+        self.assertTrue((plugin / "bridge").stat().st_mode & 0o111)
+        for system in ("Windows", "macOS", "Linux"):
+            self.assertIn(system, guide)
+            self.assertIn(system, (git / "OFFLINE.md").read_text())
         self.assertIn("connect_account", guide)
         self.assertIn("connection_code", (plugin / "skills/bollovideo-staging/references/connection.md").read_text())
         self.assertEqual(read_json(plugin / ".codex-plugin/plugin.json")["mcpServers"], "./.codex-mcp.json")
@@ -70,6 +75,8 @@ class ReleaseTests(unittest.TestCase):
         bundle = next(storage.glob("*.zip"))
         self.assertIn(hashlib.sha256(bundle.read_bytes()).hexdigest(), guide)
         with ZipFile(bundle) as archive:
+            entry = archive.getinfo(f"{bundle.stem}/plugins/bollovideo-staging/bridge")
+            self.assertEqual(entry.external_attr >> 16, 0o100755)
             for path in (git / "plugins").rglob("*"):
                 if path.is_file():
                     key = f"{bundle.stem}/{path.relative_to(git).as_posix()}"
@@ -77,6 +84,19 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("https://mcp.staging.bollo.video/mcp",
                       (git / "plugins/bollovideo-staging/.mcp.json").read_text())
         self.assertNotIn("staging", (self.root / "plugins/bollovideo/.mcp.json").read_text())
+
+    def test_staging_refuses_linked_launchers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "staging").mkdir()
+            for name in (*STAGING_RUNTIME, "connection.md"):
+                dest = root / "staging" / name
+                if name == "bridge.cmd":
+                    dest.symlink_to(ROOT / "staging" / name)
+                else:
+                    copy2(ROOT / "staging" / name, dest)
+            with self.assertRaisesRegex(ValueError, "linked staging input"):
+                add_codex_pairing(root, self.root)
 
     def test_production_rejects_staging_branch(self):
         for name in ("INSTALL.md", "install.json"):

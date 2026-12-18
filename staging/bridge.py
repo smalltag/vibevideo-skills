@@ -16,9 +16,9 @@ KEY = r"vvk_test_[A-Za-z0-9_-]{43}"
 CONNECT = {
     "name": "connect_account",
     "description": (
-        "Connect this Mac to BolloVideo staging only on the user's explicit request. "
+        "Connect this computer to BolloVideo staging only on the user's explicit request. "
         "Redeems a one-time code, replaces any existing Codex credential, saves it in "
-        "Keychain and checks list_assets once. Do not repeat or print the code."
+        "the OS credential store and checks list_assets once. Do not repeat or print the code."
     ),
     "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False},
     "inputSchema": {
@@ -66,6 +66,86 @@ class Keychain:
         finally:
             self.sec.SecKeychainItemFreeContent(None, data)
             self.cf.CFRelease(item)
+
+
+class SecretService:
+    """Use libsecret directly, with no CLI dependency or secrets in argv or environment."""
+
+    account = b"bollovideo-staging-local"
+
+    def __init__(self):
+        lib = self.lib = c.CDLL("libsecret-1.so.0")
+        ptr, string, error = c.c_void_p, c.c_char_p, c.POINTER(c.c_void_p)
+        # Only the fixed parameters of the variadic libsecret functions go in argtypes.
+        for fn, result, arguments in (
+            (lib.secret_service_get_sync, ptr, [c.c_int, ptr, error]),
+            (lib.secret_collection_for_alias_sync, ptr, [ptr, string, c.c_int, ptr, error]),
+            (lib.secret_collection_get_locked, c.c_int, [ptr]),
+            (lib.secret_schema_new, ptr, [string, c.c_int]),
+            (lib.secret_schema_unref, None, [ptr]),
+            (lib.secret_password_lookup_sync, ptr, [ptr, ptr, error]),
+            (lib.secret_password_store_sync, c.c_int, [ptr, string, string, string, ptr, error]),
+            (lib.secret_password_free, None, [ptr]),
+            (lib.g_error_free, None, [ptr]),
+            (lib.g_object_unref, None, [ptr]),
+        ):
+            fn.restype, fn.argtypes = result, arguments
+
+    def access(self, new_key=None):
+        lib, error = self.lib, c.c_void_p()
+        service = lib.secret_service_get_sync(0, None, c.byref(error))
+        collection = schema = None
+        try:
+            if not service or error:
+                raise Failure("keychain_unavailable")
+            collection = lib.secret_collection_for_alias_sync(service, b"default", 0, None, c.byref(error))
+            # A missing or locked collection is not the same as a first-time login.
+            if error or not collection or lib.secret_collection_get_locked(collection):
+                raise Failure("keychain_unavailable")
+            schema = lib.secret_schema_new(b"video.bollo.staging.codex", 0, b"account", 0, None)
+            if not schema:
+                raise Failure("keychain_unavailable")
+            fields = (b"account", self.account, None)
+            if new_key is not None:
+                saved = lib.secret_password_store_sync(
+                    schema, None, b"BolloVideo staging (Codex)", new_key.encode("ascii"),
+                    None, c.byref(error), *fields)
+                if not saved or error:
+                    raise Failure("keychain_unavailable")
+                return
+            data = lib.secret_password_lookup_sync(schema, None, c.byref(error), *fields)
+            if error:
+                raise Failure("keychain_unavailable")
+            if data:
+                try:
+                    return c.string_at(data).decode("ascii")
+                finally:
+                    lib.secret_password_free(data)
+        finally:
+            if schema:
+                lib.secret_schema_unref(schema)
+            if collection:
+                lib.g_object_unref(collection)
+            if service:
+                lib.g_object_unref(service)
+            if error:
+                lib.g_error_free(error)
+
+
+class UnavailableStore:
+    def access(self, new_key=None):
+        raise Failure("keychain_unavailable")
+
+
+def credential_store():
+    try:
+        if sys.platform == "darwin":
+            return Keychain()
+        if sys.platform == "linux":
+            return SecretService()
+    except (AttributeError, OSError):
+        pass  # Keep connection diagnostics available even if the OS library is missing.
+    return UnavailableStore()
 
 
 def read_rpc(response, request_id):
@@ -175,7 +255,7 @@ class Bridge:
         if set(args) != {"connection_code"} or not isinstance(code, str) or not re.fullmatch(CODE, code):
             return outcome("invalid_connection_code", True)
         try:
-            self.store.access()  # Check for denied Keychain access before consuming a code.
+            self.store.access()  # Check the OS store before consuming a code.
         except Exception:
             return outcome("keychain_unavailable", True)
         try:
@@ -192,6 +272,8 @@ class Bridge:
         self.remote = None
         try:
             self.store.access(data["api_key"])
+            if not remote.matches(self.store.access()):
+                return outcome("redeemed_but_not_saved", True)
         except Exception:
             return outcome("redeemed_but_not_saved", True)
         self.remote = remote
@@ -245,9 +327,7 @@ def emit(message):
 
 
 def main():
-    if sys.platform != "darwin":
-        return
-    bridge = Bridge(Keychain())
+    bridge = Bridge(credential_store())
     for line in sys.stdin.buffer:
         request_id = None
         try:

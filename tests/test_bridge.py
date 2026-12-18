@@ -128,6 +128,39 @@ class BridgeTests(unittest.TestCase):
         self.assertIsNone(self.store.key)
         self.assertEqual(self.http.request.call_count, 1)
 
+    def test_unsupported_or_unavailable_store_does_not_redeem(self):
+        for platform in ("linux", "darwin", "unsupported"):
+            with patch.object(bridge.sys, "platform", platform), patch.object(
+                    bridge.c, "CDLL", side_effect=OSError("unavailable")):
+                client = bridge.Bridge(bridge.credential_store())
+                self.assertEqual(client.handle("tools/list", {}), {"tools": [bridge.CONNECT]})
+                self.assertEqual(client.handle("tools/call", CONNECT),
+                                 bridge.outcome("keychain_unavailable", True))
+        self.connection.assert_not_called()
+
+    def test_linux_locked_or_missing_collection_does_not_redeem(self):
+        for collection in (None, 1):
+            with patch.object(bridge.sys, "platform", "linux"), patch.object(bridge.c, "CDLL") as loader:
+                lib = loader.return_value
+                lib.secret_service_get_sync.return_value = 42
+                lib.secret_collection_for_alias_sync.return_value = collection
+                lib.secret_collection_get_locked.return_value = 1
+                client = bridge.Bridge(bridge.credential_store())
+                self.assertEqual(client.handle("tools/call", CONNECT),
+                                 bridge.outcome("keychain_unavailable", True))
+                lib.secret_password_store_sync.assert_not_called()
+                lib.g_object_unref.assert_called_with(42)
+        self.connection.assert_not_called()
+
+    def test_readback_failure_does_not_verify_or_retry(self):
+        self.http.getresponse.return_value = self.exchange
+        with patch.object(self.store, "access", return_value=None):
+            self.assertEqual(self.bridge.handle("tools/call", CONNECT),
+                             bridge.outcome("redeemed_but_not_saved", True))
+        self.assertIsNone(self.bridge.remote)
+        self.assertFalse(self.bridge.changed)
+        self.assertEqual(self.http.request.call_count, 1)
+
     def test_stdio_no_credential_or_asset_output(self):
         requests = [
             {"id": 1, "method": "initialize"}, {"method": "notifications/initialized"},

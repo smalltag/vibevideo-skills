@@ -6,6 +6,9 @@ import re
 from scripts.package import ROOT, build, read_json, write_zip
 
 
+STAGING_RUNTIME = (".codex-mcp.json", "bridge", "bridge.py", "bridge.cmd", "bridge.cs")
+
+
 def runtime_files(root, plugin_id):
     plugin = root / "plugins" / plugin_id
     # Only publish runtime inputs, never a working tree, local config or build scripts.
@@ -19,7 +22,7 @@ def runtime_files(root, plugin_id):
         f"plugins/{plugin_id}/skills/{plugin_id}/agents/openai.yaml",
     ]
     if plugin_id == "bollovideo-staging":
-        paths.extend([f"plugins/{plugin_id}/.codex-mcp.json", f"plugins/{plugin_id}/bridge.py"])
+        paths.extend(f"plugins/{plugin_id}/{name}" for name in STAGING_RUNTIME)
     refs = plugin / "skills" / plugin_id / "references"
     paths.extend(p.relative_to(root).as_posix() for p in refs.glob("*.md"))
     for name in [*paths, "OFFLINE.md"]:

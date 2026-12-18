@@ -1,0 +1,48 @@
+name: Desktop pairing
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'staging/**'
+      - 'scripts/**'
+      - 'plugins/**'
+      - 'tests/**'
+      - '.github/workflows/desktop.yml'
+permissions:
+  contents: read
+jobs:
+  pairing:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify release and protocol
+        if: runner.os != 'Windows'
+        run: python -m unittest discover -s tests
+      - name: Check Windows PowerShell launcher and Credential Manager
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/windows.ps1
+      - name: Check Linux Secret Service
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends dbus-daemon gnome-keyring libsecret-1-0
+          sh tests/linux.sh
+      - name: Install in a disposable Codex home and discover connect_account
+        shell: bash
+        run: |
+          npm install --global --ignore-scripts --no-audit --no-fund @openai/codex@0.165.0
+          python -m scripts.publish_check --env staging
+          python tests/codex_smoke.py dist/staging/*/git
