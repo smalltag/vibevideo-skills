@@ -27,6 +27,22 @@ def run(market, temp):
         contents = path.read_text(encoding="utf-8")
         assert "video.bollo.staging.codex" in contents
         path.write_text(contents.replace("video.bollo.staging.codex", target), encoding="utf-8")
+    if os.name == "nt":
+        # Only static milestones, no credentials, paths, or JSON-RPC payloads.
+        env["RUST_LOG"] = "codex_rmcp_client::program_resolver=debug,codex_rmcp_client::stdio_server_launcher=info"
+        folder = source / "plugins" / name
+        cmd = folder / "bridge.cmd"
+        cmd.write_text(cmd.read_text().replace("setlocal", 'setlocal\necho launcher>>"%~dp0startup.log"')
+                       .replace("try { Add-Type", "try { [IO.File]::AppendAllText('startup.log','shell '); Add-Type")
+                       .replace("[BolloBridge]::Run()", "[IO.File]::AppendAllText('startup.log','compiled '); [BolloBridge]::Run()")
+                       .replace("catch { exit", "catch { [IO.File]::AppendAllText('startup.log','failure '); exit"))
+        cs = folder / "bridge.cs"
+        code = cs.read_text()
+        for marker, step in [("string line;\n        while ((line = input", "ready"),
+                             ("var request = (Json)json.DeserializeObject(line);", "input"),
+                             ("var result = Handle(", "handling"), ("output.Flush();", "writing")]:
+            code = code.replace(marker, 'File.AppendAllText("startup.log", "' + step + ' "); ' + marker)
+        cs.write_text(code)
     for args in (["marketplace", "add", str(source)], ["add", name + "@" + name]):
         subprocess.run([cli, "plugin", *args], cwd=temp, env=env, check=True, timeout=45)
 
@@ -46,6 +62,9 @@ def run(market, temp):
                     reply = next(r for r in map(json.loads, process.stdout) if r.get("id") == message["id"])
                     assert "result" in reply, message["method"]
             server = next(s for s in reply["result"]["data"] if s["name"] == local)
+            if "connect_account" not in server["tools"]:
+                for mark in home.rglob("startup.log"):
+                    print("Launch milestones:", mark.read_text(errors="ignore"))
             assert "connect_account" in server["tools"], server.get("toolsError")
             print("Codex discovered connect_account")
         finally:
