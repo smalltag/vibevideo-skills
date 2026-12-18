@@ -1,5 +1,6 @@
 """Install a rendered marketplace into an isolated Codex home and discover local tools."""
 
+import errno
 import json
 import os
 import shutil
@@ -14,20 +15,28 @@ from pathlib import Path
 def run(market, temp):
     cli = shutil.which("codex")
     assert cli, "Install Codex CLI to run the plugin launch test"
-    name = "bollovideo-staging"
+    manifest = market / ".agents/plugins/marketplace.json"
+    name = json.loads(manifest.read_text(encoding="utf-8"))["name"]
+    namespace = {"bollovideo": "live", "bollovideo-staging": "staging"}[name]
+    service = f"video.bollo.{namespace}.codex"
     local = name + "-local"
     home = temp / "home"
     home.mkdir()
     env = dict(os.environ, CODEX_HOME=str(home))
     source = temp / "market with spaces"
-    shutil.copytree(market, source)
+    # The production marketplace lives at the repo root. Copy only the plugin being tested.
+    (source / ".agents/plugins").mkdir(parents=True)
+    shutil.copy2(manifest, source / ".agents/plugins")
+    shutil.copytree(market / "plugins" / name, source / "plugins" / name,
+                    ignore=shutil.ignore_patterns("__pycache__"))
     # Make the test independent of any real stored credentials, even on a developer machine.
     target = "video.bollo.test." + uuid.uuid4().hex
     for file in ("bridge.py", "bridge.cs"):
         path = source / "plugins" / name / file
         contents = path.read_text(encoding="utf-8")
-        assert "video.bollo.staging.codex" in contents
-        path.write_text(contents.replace("video.bollo.staging.codex", target), encoding="utf-8")
+        if service not in contents:
+            raise ValueError(f"Unexpected credential namespace in {file}")
+        path.write_text(contents.replace(service, target), encoding="utf-8")
     for args in (["marketplace", "add", str(source)], ["add", name + "@" + name]):
         subprocess.run([cli, "plugin", *args], cwd=temp, env=env, check=True, timeout=45)
 
@@ -48,7 +57,7 @@ def run(market, temp):
                     assert "result" in reply, message["method"]
             server = next(s for s in reply["result"]["data"] if s["name"] == local)
             assert "connect_account" in server["tools"], server.get("toolsError")
-            print("Codex discovered connect_account")
+            print(f"Codex discovered {local}.connect_account")
         finally:
             process.stdin.close()
             try:
@@ -68,6 +77,8 @@ if __name__ == "__main__":
                 temp.cleanup()
                 break
             except OSError as error:
-                if getattr(error, "winerror", None) not in (5, 32, 145) or attempt == 30:
+                busy = (getattr(error, "winerror", None) in (5, 32, 145)
+                        or error.errno in (errno.ENOTEMPTY, errno.ENOENT))
+                if not busy or attempt == 30:
                     raise
                 time.sleep(1)

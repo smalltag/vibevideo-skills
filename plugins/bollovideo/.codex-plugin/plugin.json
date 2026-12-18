@@ -1,9 +1,9 @@
 {
   "name": "bollovideo",
-  "version": "0.1.0-preview.4",
+  "version": "0.1.0-preview.6",
   "description": "BolloVideo 支持图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场。",
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.codex-mcp.json",
   "interface": {
     "displayName": "BolloVideo",
     "shortDescription": "图片生成、视频生成、音乐生成、剧本模式、无限画布和技能广场",

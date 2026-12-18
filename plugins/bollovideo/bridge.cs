@@ -12,14 +12,14 @@ using Json = System.Collections.Generic.Dictionary<string, object>;
 
 public class BolloBridge
 {
-    const string Account = "bollovideo-staging-local";
-    const string Target = "video.bollo.staging.codex";
+    const string Account = "bollovideo-local";
+    const string Target = "video.bollo.live.codex";
     const string Protocol = "2025-06-18";
-    const string Code = "bvc_test_[A-Za-z0-9_-]{43}";
+    const string Code = "bvc_live_[A-Za-z0-9_-]{43}";
     static readonly object Client = new { name = Account, version = "1.0" };
     static readonly object ConnectTool = new {
         name = "connect_account",
-        description = "Only on explicit request, redeem one BolloVideo staging code, replace the Codex credential in Windows Credential Manager and verify list_assets once. Never repeat or print the code.",
+        description = "Only on explicit request, redeem one BolloVideo production code, replace the Codex credential in Windows Credential Manager and verify list_assets once. Never repeat or print the code.",
         annotations = new { readOnlyHint = false, destructiveHint = true, idempotentHint = false },
         inputSchema = new {
             type = "object", required = new[] { "connection_code" }, additionalProperties = false,
@@ -128,8 +128,8 @@ public class BolloBridge
     Json Post(object body, int? id, int seconds)
     {
         var request = WebRequest.CreateHttp(id == 0
-            ? "https://staging.bollo.video/api/skills/connectionCodeExchange"
-            : "https://mcp.staging.bollo.video/mcp");
+            ? "https://bollo.video/api/skills/connectionCodeExchange"
+            : "https://mcp.bollo.video/mcp");
         request.Method = "POST";
         request.ContentType = "application/json";
         request.AllowAutoRedirect = false;
@@ -197,7 +197,7 @@ public class BolloBridge
 
     static bool ValidKey(string value)
     {
-        return value != null && Regex.IsMatch(value, @"\Avvk_test_[A-Za-z0-9_-]{43}\z");
+        return value != null && Regex.IsMatch(value, @"\Avvk_live_[A-Za-z0-9_-]{43}\z");
     }
 
     object Connect(Json args)
@@ -215,7 +215,7 @@ public class BolloBridge
             if (!Equals(Get(reply, "error_code"), 0) || !Equals(Get(data, "platform"), "codex"))
                 throw new Failure("invalid_exchange");
             received = Get(data, "api_key") as string;
-            if (!ValidKey(received)) throw new Failure("invalid_staging_credential");
+            if (!ValidKey(received)) throw new Failure("invalid_live_credential");
         } catch (Failure e) { return Outcome("exchange_" + e.Message); }
         catch { return Outcome("exchange_failed"); }
 
@@ -276,7 +276,7 @@ public class BolloBridge
             } catch {
                 reply = json.Serialize(new { jsonrpc = "2.0", id, error = new { code = -32603, message = "Request failed" } });
             }
-            output.WriteLine(Regex.Replace(reply, @"(?:vvk_(?:test|live)|bvc_test)_[A-Za-z0-9_-]{43}", "[redacted]"));
+            output.WriteLine(Regex.Replace(reply, @"(?:vvk_(?:test|live)|bvc_live)_[A-Za-z0-9_-]{43}", "[redacted]"));
             if (changed) {
                 changed = false;
                 output.WriteLine(json.Serialize(new { jsonrpc = "2.0", method = "notifications/tools/list_changed" }));

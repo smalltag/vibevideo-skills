@@ -1,4 +1,4 @@
-"""Codex stdio adapter for the staging service. Python 3.9+, no external packages."""
+"""Codex stdio adapter for the production service. Python 3.9+, no external packages."""
 
 import ctypes as c
 import http.client
@@ -7,16 +7,16 @@ import re
 import sys
 
 
-SITE = "staging.bollo.video"
-MCP = "mcp.staging.bollo.video"
+SITE = "bollo.video"
+MCP = "mcp.bollo.video"
 PROTOCOL = "2025-06-18"
-CLIENT = {"name": "bollovideo-staging-local", "version": "1.0"}
-CODE = r"^bvc_test_[A-Za-z0-9_-]{43}$"
-KEY = r"vvk_test_[A-Za-z0-9_-]{43}"
+CLIENT = {"name": "bollovideo-local", "version": "1.0"}
+CODE = r"^bvc_live_[A-Za-z0-9_-]{43}$"
+KEY = r"vvk_live_[A-Za-z0-9_-]{43}"
 CONNECT = {
     "name": "connect_account",
     "description": (
-        "Connect this computer to BolloVideo staging only on the user's explicit request. "
+        "Connect this computer to BolloVideo production only on the user's explicit request. "
         "Redeems a one-time code, replaces any existing Codex credential, saves it in "
         "the OS credential store and checks list_assets once. Do not repeat or print the code."
     ),
@@ -34,8 +34,8 @@ class Failure(Exception):
 
 class Keychain:
     # Use the Security framework directly. No password in argv, environment or files.
-    service = b"video.bollo.staging.codex"
-    account = b"bollovideo-staging-local"
+    service = b"video.bollo.live.codex"
+    account = b"bollovideo-local"
 
     def __init__(self):
         self.sec = c.CDLL("/System/Library/Frameworks/Security.framework/Security")
@@ -71,7 +71,7 @@ class Keychain:
 class SecretService:
     """Use libsecret directly, with no CLI dependency or secrets in argv or environment."""
 
-    account = b"bollovideo-staging-local"
+    account = b"bollovideo-local"
 
     def __init__(self):
         lib = self.lib = c.CDLL("libsecret-1.so.0")
@@ -102,13 +102,13 @@ class SecretService:
             # A missing or locked collection is not the same as a first-time login.
             if error or not collection or lib.secret_collection_get_locked(collection):
                 raise Failure("keychain_unavailable")
-            schema = lib.secret_schema_new(b"video.bollo.staging.codex", 0, b"account", 0, None)
+            schema = lib.secret_schema_new(b"video.bollo.live.codex", 0, b"account", 0, None)
             if not schema:
                 raise Failure("keychain_unavailable")
             fields = (b"account", self.account, None)
             if new_key is not None:
                 saved = lib.secret_password_store_sync(
-                    schema, None, b"BolloVideo staging (Codex)", new_key.encode("ascii"),
+                    schema, None, b"BolloVideo production (Codex)", new_key.encode("ascii"),
                     None, c.byref(error), *fields)
                 if not saved or error:
                     raise Failure("keychain_unavailable")
@@ -185,7 +185,7 @@ def post(host, path, body, headers, timeout=12):
 class Remote:
     def __init__(self, key):
         if not isinstance(key, str) or not re.fullmatch(KEY, key):
-            raise Failure("invalid_staging_credential")
+            raise Failure("invalid_live_credential")
         self.headers = {"Authorization": "Bearer " + key,
                         "Accept": "application/json, text/event-stream"}
         self.seq = 0
@@ -322,7 +322,7 @@ class Bridge:
 def emit(message):
     line = json.dumps({"jsonrpc": "2.0", **message}, separators=(",", ":"))
     # Protect against an upstream error echoing an Authorization header.
-    print(re.sub(r"(?:vvk_(?:test|live)|bvc_test)_[A-Za-z0-9_-]{43}", "[redacted]", line),
+    print(re.sub(r"(?:vvk_(?:test|live)|bvc_live)_[A-Za-z0-9_-]{43}", "[redacted]", line),
           flush=True)
 
 
