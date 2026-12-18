@@ -125,9 +125,30 @@ Add-Type -TypeDefinition ($source + $tests) -ReferencedAssemblies System.Web.Ext
 [BridgeTests]::ProtocolTests()
 [BridgeTests]::NativeCredentialTest()
 
-# Exercise the packaged entry point without touching credentials or making a request.
-$reply = '{"id":1,"method":"initialize"}' | & (Join-Path $plugin 'bridge.cmd')
-if ($LASTEXITCODE -ne 0 -or ($reply | ConvertFrom-Json).result.serverInfo.name -ne 'bollovideo-staging-local') {
-    throw 'Windows launcher failed'
+# Keep the pipe open between requests, as Codex does. An EOF-only test can hide a deadlock.
+$process = New-Object System.Diagnostics.Process
+$process.StartInfo.FileName = $env:ComSpec
+$process.StartInfo.Arguments = '/d /c bridge.cmd'
+$process.StartInfo.WorkingDirectory = $plugin
+$process.StartInfo.UseShellExecute = $false
+$process.StartInfo.RedirectStandardInput = $true
+$process.StartInfo.RedirectStandardOutput = $true
+[void]$process.Start()
+try {
+    foreach ($method in @('initialize', 'ping')) {
+        $process.StandardInput.WriteLine((@{ id = $method; method = $method } | ConvertTo-Json -Compress))
+        $process.StandardInput.Flush()
+        $pending = $process.StandardOutput.ReadLineAsync()
+        if (-not $pending.Wait(15000)) { throw "Windows launcher timed out on $method" }
+        $reply = $pending.Result | ConvertFrom-Json
+        if ($reply.id -ne $method -or $null -eq $reply.result) { throw "Windows launcher failed on $method" }
+        if ($method -eq 'initialize' -and $reply.result.serverInfo.name -ne 'bollovideo-staging-local') {
+            throw 'Unexpected server'
+        }
+    }
+} finally {
+    $process.StandardInput.Close()
+    if (-not $process.WaitForExit(5000)) { $process.Kill() }
+    $process.Dispose()
 }
-Write-Host 'Windows protocol, Credential Manager and launcher tests passed.'
+Write-Host 'Windows protocol, Credential Manager and persistent launcher tests passed.'
