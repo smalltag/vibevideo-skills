@@ -5,7 +5,7 @@ description: 使用 BolloVideo 测试版 进行图片生成、视频生成、音
 
 # BolloVideo 测试版
 
-遇到连接指令先阅读 [连接检查](references/connection.md)。macOS Codex 配对后仅使用 bollovideo-staging-local，不自动切换账号。
+遇到连接指令先阅读 [连接检查](references/connection.md)。Codex 配对后仅使用 bollovideo-staging-local，不自动切换账号。
 
 通过宿主已连接的 BolloVideo 测试版 MCP 操作。先确认当前可见工具和参数，以实际返回的 schema、可用模型与权限为准。如果用户只问安装或可用能力，不发起付费操作。
 
