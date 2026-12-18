@@ -133,8 +133,11 @@ $process.StartInfo.WorkingDirectory = $plugin
 $process.StartInfo.UseShellExecute = $false
 $process.StartInfo.RedirectStandardInput = $true
 $process.StartInfo.RedirectStandardOutput = $true
+$process.StartInfo.RedirectStandardError = $true
+$process.StartInfo.CreateNoWindow = $true
 [void]$process.Start()
 try {
+    $process.StandardInput.NewLine = [string][char]10
     foreach ($method in @('initialize', 'ping')) {
         $process.StandardInput.WriteLine((@{ id = $method; method = $method } | ConvertTo-Json -Compress))
         $process.StandardInput.Flush()

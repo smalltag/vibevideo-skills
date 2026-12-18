@@ -66,7 +66,7 @@ python3 -m scripts.publish_check --env production
 
 | Codex 所在系统 | 本机依赖 | 测试版凭据存储 |
 | --- | --- | --- |
-| Windows | 系统自带 Windows PowerShell 5.1 和 .NET Framework，可运行 Add-Type | 当前用户的 Windows 凭据管理器 |
+| Windows | 系统自带 Windows PowerShell 5.1 和 .NET Framework，允许在内存中编译插件的 C# 代码 | 当前用户的 Windows 凭据管理器 |
 | macOS | 系统或 Codex 自带 Python 3.9+ | 登录钥匙串，沿用旧版条目 |
 | Linux（含 WSL） | 系统或 Codex 自带 Python 3.9+、libsecret、桌面 D-Bus 会话 | Secret Service 已解锁的默认密钥库 |
 
