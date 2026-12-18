@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "bollovideo-staging": {
+    "bollovideo": {
       "type": "http",
-      "url": "https://mcp.staging.bollo.video/mcp"
+      "url": "https://mcp.bollo.video/mcp"
     },
-    "bollovideo-staging-local": {
+    "bollovideo-local": {
       "type": "stdio",
       "command": "./bridge",
       "cwd": "./",

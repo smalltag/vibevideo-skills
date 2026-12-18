@@ -3,7 +3,11 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'staging/**'
+      - '.agents/plugins/**'
+      - '.claude-plugin/**'
+      - 'INSTALL.md'
+      - 'OFFLINE.md'
+      - 'install.json'
       - 'scripts/**'
       - 'plugins/**'
       - 'tests/**'
@@ -30,10 +34,17 @@ jobs:
       - name: Verify release and protocol
         if: runner.os != 'Windows'
         run: python -m unittest discover -s tests
-      - name: Check Windows PowerShell launcher and Credential Manager
+      - name: Render staging from the production plugin
+        run: python -m scripts.publish_check --env staging
+      # Use fresh Windows PowerShell processes so each loads its own BolloBridge class.
+      - name: Check Windows launcher and Credential Manager (production)
         if: runner.os == 'Windows'
         shell: powershell
-        run: ./tests/windows.ps1
+        run: ./tests/windows.ps1 ./plugins/bollovideo
+      - name: Check Windows launcher and Credential Manager (staging)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/windows.ps1 (Resolve-Path 'dist/staging/*/git/plugins/bollovideo-staging').Path
       - name: Check Linux Secret Service
         if: runner.os == 'Linux'
         run: |
@@ -44,5 +55,5 @@ jobs:
         shell: bash
         run: |
           npm install --global --ignore-scripts --no-audit --no-fund @openai/codex@0.165.0
-          python -m scripts.publish_check --env staging
+          python tests/codex_smoke.py .
           python tests/codex_smoke.py dist/staging/*/git

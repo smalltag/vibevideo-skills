@@ -24,7 +24,8 @@ class PackageTests(unittest.TestCase):
         for source in (codex["source"]["path"], claude["source"]):
             self.assertEqual(self.root / source, self.plugin)
         manifest = read_json(self.plugin / ".codex-plugin/plugin.json")
-        self.assertEqual(self.plugin / manifest["mcpServers"], self.plugin / ".mcp.json")
+        self.assertEqual(self.plugin / manifest["mcpServers"], self.plugin / ".codex-mcp.json")
+        self.assertEqual(codex["policy"]["authentication"], "ON_USE")
         self.assertEqual(self.plugin / manifest["skills"], self.plugin / "skills")
 
     def test_install_page_capabilities(self):

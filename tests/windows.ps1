@@ -1,12 +1,20 @@
 # Run with Windows PowerShell 5.1. Never contact the live API or read an existing account.
+param([Parameter(Mandatory)][string]$PluginPath)
 $ErrorActionPreference = 'Stop'
-$plugin = Join-Path $PSScriptRoot '../staging'
+$plugin = (Resolve-Path -LiteralPath $PluginPath).Path
+$name = Split-Path -Leaf $plugin
+switch ($name) {
+    'bollovideo' { $site = 'bollo.video'; $keyEnv = 'live'; $other = 'test'; $namespace = 'live' }
+    'bollovideo-staging' { $site = 'staging.bollo.video'; $keyEnv = 'test'; $other = 'live'; $namespace = 'staging' }
+    default { throw 'Unexpected plugin' }
+}
 $source = [IO.File]::ReadAllText((Join-Path $plugin 'bridge.cs'))
+if (-not $source.Contains("video.bollo.$namespace.codex")) { throw 'Unexpected credential namespace' }
 $tests = @'
 public sealed class BridgeTests : BolloBridge
 {
-    static readonly string Token = "vvk_test_" + new string('y', 43);
-    static readonly string CodeValue = "bvc_test_" + new string('x', 43);
+    static readonly string Token = "vvk_{env}_" + new string('y', 43);
+    static readonly string CodeValue = "bvc_{env}_" + new string('x', 43);
     static readonly object Pair = new { name = "connect_account", arguments = new { connection_code = CodeValue } };
     string saved, failure;
     int requests;
@@ -28,12 +36,12 @@ public sealed class BridgeTests : BolloBridge
         var body = (Json)json.DeserializeObject(raw);
         var auth = request.Headers["Authorization"];
         if (id == 0) {
-            Check(request.RequestUri.AbsoluteUri == "https://staging.bollo.video/api/skills/connectionCodeExchange", "exchange site");
+            Check(request.RequestUri.AbsoluteUri == "https://{site}/api/skills/connectionCodeExchange", "exchange site");
             Check(auth == null && (string)body["connection_code"] == CodeValue && (string)body["platform"] == "codex", "exchange");
-            var reply = new { error_code = 0, data = new { platform = "codex", api_key = failure == "live" ? Token.Replace("test", "live") : Token } };
+            var reply = new { error_code = 0, data = new { platform = "codex", api_key = failure == "foreign" ? Token.Replace("{env}", "{other}") : Token } };
             return ReadReply(failure == "redirect" ? 307 : 200, new StringReader(json.Serialize(reply)), "application/json", null, id);
         }
-        Check(request.RequestUri.AbsoluteUri == "https://mcp.staging.bollo.video/mcp", "MCP site");
+        Check(request.RequestUri.AbsoluteUri == "https://mcp.{site}/mcp", "MCP site");
         Check(!raw.Contains(CodeValue) && auth == "Bearer " + Token, "MCP auth");
         var method = (string)body["method"];
         if (method == "initialize")
@@ -89,9 +97,11 @@ public sealed class BridgeTests : BolloBridge
         Check(client.Call("tools/call", query).Contains("[redacted]"), "upstream echo");
         var invalid = new { name = "connect_account", arguments = new { connection_code = CodeValue, url = "https://invalid.test/" } };
         Check(client.Call("tools/call", invalid).Contains("invalid_connection_code") && client.requests == 5, "extra URL");
+        var foreign = new { name = "connect_account", arguments = new { connection_code = CodeValue.Replace("{env}", "{other}") } };
+        Check(client.Call("tools/call", foreign).Contains("invalid_connection_code") && client.requests == 5, "foreign code");
         foreach (var item in new[] {
             new { mode = "denied", result = "keychain_unavailable", count = 0 },
-            new { mode = "live", result = "exchange_invalid_staging_credential", count = 1 },
+            new { mode = "foreign", result = "exchange_invalid_{namespace}_credential", count = 1 },
             new { mode = "redirect", result = "exchange_http_307", count = 1 },
             new { mode = "readonly", result = "redeemed_but_not_saved", count = 1 },
             new { mode = "lost", result = "redeemed_but_not_saved", count = 1 },
@@ -121,6 +131,7 @@ public sealed class BridgeTests : BolloBridge
     }
 }
 '@
+$tests = $tests.Replace('{env}', $keyEnv).Replace('{other}', $other).Replace('{site}', $site).Replace('{namespace}', $namespace)
 Add-Type -TypeDefinition ($source + $tests) -ReferencedAssemblies System.Web.Extensions.dll
 [BridgeTests]::ProtocolTests()
 [BridgeTests]::NativeCredentialTest()
@@ -145,7 +156,7 @@ try {
         if (-not $pending.Wait(15000)) { throw "Windows launcher timed out on $method" }
         $reply = $pending.Result | ConvertFrom-Json
         if ($reply.id -ne $method -or $null -eq $reply.result) { throw "Windows launcher failed on $method" }
-        if ($method -eq 'initialize' -and $reply.result.serverInfo.name -ne 'bollovideo-staging-local') {
+        if ($method -eq 'initialize' -and $reply.result.serverInfo.name -ne "$name-local") {
             throw 'Unexpected server'
         }
     }

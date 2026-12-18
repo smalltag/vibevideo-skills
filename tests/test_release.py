@@ -6,8 +6,8 @@ from shutil import copy2, copytree
 from zipfile import ZipFile
 
 from scripts.package import ROOT, read_json
-from scripts.release import STAGING_RUNTIME, release
-from scripts.publish_check import add_codex_pairing, prepare
+from scripts.release import CODEX_RUNTIME, release
+from scripts.publish_check import prepare
 
 
 class ReleaseTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class ReleaseTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for folder in (".agents", ".claude-plugin", "plugins", "staging"):
+        for folder in (".agents", ".claude-plugin", "plugins"):
             copytree(ROOT / folder, self.root / folder, symlinks=True)
         copy2(ROOT / "OFFLINE.md", self.root / "OFFLINE.md")
 
@@ -30,7 +30,10 @@ class ReleaseTests(unittest.TestCase):
             self.assertIsNone(archive.testzip())
             names = [n.split("/", 1)[1] for n in archive.namelist()]
             self.assertIn("README.md", names)
-            self.assertFalse(any(Path(n).name in STAGING_RUNTIME for n in names))
+            for name in CODEX_RUNTIME:
+                self.assertIn(f"plugins/bollovideo/{name}", names)
+            launcher = archive.getinfo(f"{bundle.stem}/plugins/bollovideo/bridge")
+            self.assertEqual(launcher.external_attr >> 16, 0o100755)
             self.assertIn(".agents/plugins/marketplace.json", names)
             self.assertIn(".claude-plugin/marketplace.json", names)
             self.assertIn("plugins/bollovideo/.mcp.json", names)
@@ -62,8 +65,11 @@ class ReleaseTests(unittest.TestCase):
                       "bollo-staging.jiangsu-10.zos.ctyun.cn"):
             self.assertIn(value, guide)
         plugin = git / "plugins/bollovideo-staging"
-        for file in STAGING_RUNTIME:
-            self.assertEqual((plugin / file).read_bytes(), (ROOT / "staging" / file).read_bytes())
+        for name in ("bridge", "bridge.cmd"):
+            self.assertEqual((plugin / name).read_bytes(), (ROOT / "plugins/bollovideo" / name).read_bytes())
+        for name in ("bridge.py", "bridge.cs"):
+            self.assertIn("video.bollo.staging.codex", (plugin / name).read_text())
+            self.assertIn("video.bollo.live.codex", (ROOT / "plugins/bollovideo" / name).read_text())
         self.assertTrue((plugin / "bridge").stat().st_mode & 0o111)
         for system in ("Windows", "macOS", "Linux"):
             self.assertIn(system, guide)
@@ -85,18 +91,27 @@ class ReleaseTests(unittest.TestCase):
                       (git / "plugins/bollovideo-staging/.mcp.json").read_text())
         self.assertNotIn("staging", (self.root / "plugins/bollovideo/.mcp.json").read_text())
 
-    def test_staging_refuses_linked_launchers(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "staging").mkdir()
-            for name in (*STAGING_RUNTIME, "connection.md"):
-                dest = root / "staging" / name
-                if name == "bridge.cmd":
-                    dest.symlink_to(ROOT / "staging" / name)
-                else:
-                    copy2(ROOT / "staging" / name, dest)
-            with self.assertRaisesRegex(ValueError, "linked staging input"):
-                add_codex_pairing(root, self.root)
+    def test_refuses_linked_launchers(self):
+        launcher = self.root / "plugins/bollovideo/bridge.cmd"
+        launcher.unlink()
+        launcher.symlink_to(ROOT / "plugins/bollovideo/bridge.cmd")
+        for env in ("production", "staging"):
+            with self.subTest(env=env), self.assertRaisesRegex(ValueError, "linked|symlinks"):
+                prepare(self.root, env)
+
+    def test_rejects_wrong_credential_namespace(self):
+        for name in ("INSTALL.md", "install.json"):
+            copy2(ROOT / name, self.root / name)
+        file = self.root / "plugins/bollovideo/bridge.cs"
+        file.write_text(file.read_text().replace("video.bollo.live.codex", "video.bollo.staging.codex"))
+        with self.assertRaisesRegex(ValueError, "pairing configuration"):
+            prepare(self.root)
+
+    def test_connection_instructions_agree(self):
+        ref = (ROOT / "plugins/bollovideo/skills/bollovideo/references/connection.md").read_text()
+        note = ref[ref.index("## Codex 一次性连接"):ref.index("## 其他客户端")].strip()
+        self.assertIn(note, (ROOT / "OFFLINE.md").read_text())
+        self.assertIn("#" + note, (ROOT / "INSTALL.md").read_text())
 
     def test_production_rejects_staging_branch(self):
         for name in ("INSTALL.md", "install.json"):
