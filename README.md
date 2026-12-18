@@ -8,6 +8,17 @@
 
 ## 维护与构建
 
+### 分支命名
+
+| 改动类型 | 分支格式 | 示例 |
+| --- | --- | --- |
+| 新增功能 | `feature/<简短描述>` | `feature/skills-account-linking` |
+| 修复问题 | `fix/<简短描述>` | `fix/skills-staging-sync` |
+
+前缀按改动类型选择，后面的简短描述说明具体改动。
+
+### 插件目录与构建
+
 - [.agents/plugins/marketplace.json](.agents/plugins/marketplace.json) 和 [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) 都指向 `plugins/bollovideo`。
 - 在插件内维护各自的清单，共享 [MCP 配置](plugins/bollovideo/.mcp.json) 和 [skills/bollovideo](plugins/bollovideo/skills/bollovideo)。使用真实文件，避免安装到客户端缓存时丢失跨目录软链接。
 - 改版本时同步两份插件清单和 Claude 市场条目。构建仅使用 Python 3.10+ 标准库，生成的 ZIP 不提交到仓库。
@@ -47,7 +58,7 @@ python3 -m scripts.publish_check --env staging
 python3 -m scripts.publish_check --env production
 ```
 
-- Staging 输出到 `dist/staging/<版本号>/`。将 `git/` 的内容（含隐藏目录）作为独立分发提交发布到 `staging` 分支。用 `storage/` 发布到测试桶。测试版的校验值由构建生成。重建同版本前移走旧输出目录，避免混入旧文件。
+- Staging 输出到 `dist/staging/<版本号>/`。从 `origin/staging` 创建同步分支并合入最新 `origin/main`，用同一主线提交生成的 `git/` 完整内容（含隐藏目录）更新分发文件。向 `staging` 提交 PR，合入时选择 **Create a merge commit**，保留主线历史。用 `storage/` 发布到测试桶。测试版的校验值由构建生成。重建同版本前移走旧输出目录，避免混入旧文件。
 - Production 使用 `main` 上的源码和 `dist/releases/<版本号>/`。验收后确认主分支对应相同源码。不要把生成的 staging 分支合回 main。
 - 构建只写本地文件。发布仍需手动操作。WorkBuddy 需单独核对连接器地址，客户端没有测试连接器时停止测试，避免复用生产授权。
 
