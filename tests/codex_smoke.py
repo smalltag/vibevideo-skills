@@ -49,7 +49,7 @@ echo compiled>>startup.log
                        .replace("[BolloBridge]::Run()", "[IO.File]::AppendAllText('startup.log','compiled '); [BolloBridge]::Run()")
                        .replace("catch { exit", "catch { [IO.File]::AppendAllText('startup.log','failure '); exit"))
         cs = folder / "bridge.cs"
-        code = cs.read_text() + "\\npublic class Smoke {public static void Main(){BolloBridge.Run();}}"
+        code = cs.read_text() + "\npublic class Smoke {public static void Main(){BolloBridge.Run();}}"
         for marker, step in [("string line;\n        while ((line = input", "ready"),
                              ("var request = (Json)json.DeserializeObject(line);", "input"),
                              ("var result = Handle(", "handling"), ("output.Flush();", "writing")]:
