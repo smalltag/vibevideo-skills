@@ -1,0 +1,42 @@
+name: Verify staging against main
+
+on:
+  pull_request:
+    branches: [staging]
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Require the published main commit in staging history
+        run: |
+          git merge-base --is-ancestor origin/main HEAD || {
+            echo "::error::Merge origin/main into the staging update branch and keep the merge commit."
+            exit 1
+          }
+      - name: Rebuild the marketplace from main and compare every distributed file
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d)
+          mkdir "$scratch/main" "$scratch/candidate"
+          git archive origin/main | tar -xf - -C "$scratch/main"
+          (cd "$scratch/main" && python -m scripts.publish_check --env staging)
+          git archive HEAD -- . ':(exclude)README.md' ':(exclude).gitignore' \
+            ':(exclude).github/workflows/staging-sync.yml' | tar -xf - -C "$scratch/candidate"
+          git -c core.filemode=true diff --no-index --exit-code --stat \
+            "$scratch"/main/dist/staging/*/git "$scratch/candidate"

@@ -22,4 +22,11 @@ claude plugin install bollovideo-staging@bollovideo-staging
 
 Claude 桌面版及 WorkBuddy 请参阅[离线安装说明](OFFLINE.md)。WorkBuddy 需要独立的测试连接器。安装后按[连接检查](plugins/bollovideo-staging/skills/bollovideo-staging/references/connection.md)验证素材读取权限。
 
-此分支的插件与离线包由[源码 04c83ed](https://github.com/smalltag/vibevideo-skills/tree/04c83ed00798b4651704f2db8aebdc9322bc45ea)运行 `python3 -m scripts.publish_check --env staging` 生成，版本为 `0.1.0-preview.6`。请在 main 维护源码，不要将分发产物合回主分支。
+## 同步主线
+
+[main](https://github.com/smalltag/vibevideo-skills/tree/main) 维护插件和构建代码。当前测试包为 `0.1.0-preview.6`，由 [main 提交 d58f65c](https://github.com/smalltag/vibevideo-skills/tree/d58f65c7f760f620c5daed0dd59a8c149813c5ea) 生成。
+
+1. 从最新 `origin/staging` 新建同步分支，执行 `git merge --no-ff --no-commit origin/main`。保留两个分支的历史。
+2. 在同一份 `origin/main` 的干净副本中运行 `python3 -m scripts.publish_check --env staging`。构建程序统一设置测试 MCP 地址、授权站点、插件标识、密钥命名空间和下载地址。
+3. 用 `dist/staging/<版本号>/git/` 的完整内容解决分发文件冲突，包括隐藏目录、移除的文件和启动器权限。分发目录外只保留本说明、`.gitignore` 和 `.github/workflows/staging-sync.yml`。源码、测试和构建工具留在主线。
+4. 向 `staging` 提交 PR。CI 会检查主线提交是否已合入，以及市场文件与主线构建结果是否一致。合入时选择 **Create a merge commit**，压缩或变基会丢失主线合并关系。不要把测试环境的配置合回 `main`。
