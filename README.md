@@ -26,6 +26,8 @@ Claude 桌面版及 WorkBuddy 请参阅[离线安装说明](OFFLINE.md)。WorkBu
 
 [main](https://github.com/smalltag/vibevideo-skills/tree/main) 维护插件和构建代码。当前测试包为 `0.1.0-preview.6`，由 [main 提交 d58f65c](https://github.com/smalltag/vibevideo-skills/tree/d58f65c7f760f620c5daed0dd59a8c149813c5ea) 生成。
 
+新增功能的分支使用 `feature/<简短描述>`，例如 `feature/skills-account-linking`。修复问题的分支使用 `fix/<简短描述>`，例如 `fix/skills-staging-sync`。
+
 1. 从最新 `origin/staging` 新建同步分支，执行 `git merge --no-ff --no-commit origin/main`。保留两个分支的历史。
 2. 在同一份 `origin/main` 的干净副本中运行 `python3 -m scripts.publish_check --env staging`。构建程序统一设置测试 MCP 地址、授权站点、插件标识、密钥命名空间和下载地址。
 3. 用 `dist/staging/<版本号>/git/` 的完整内容解决分发文件冲突，包括隐藏目录、移除的文件和启动器权限。分发目录外只保留本说明、`.gitignore` 和 `.github/workflows/staging-sync.yml`。源码、测试和构建工具留在主线。
