@@ -12,7 +12,7 @@
       "tool_timeout_sec": 100,
       "env_vars": [
         "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "DISPLAY", "WAYLAND_DISPLAY",
-        "SYSTEMROOT", "TEMP", "TMP"
+        "SYSTEMROOT", "TEMP", "TMP", "LOCALAPPDATA", "APPDATA", "COMSPEC"
       ]
     }
   }
