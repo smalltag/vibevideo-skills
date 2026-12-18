@@ -5,7 +5,7 @@ from pathlib import Path
 from shutil import copy2, copytree
 from zipfile import ZipFile
 
-from scripts.package import ROOT
+from scripts.package import ROOT, read_json
 from scripts.release import release
 from scripts.publish_check import prepare
 
@@ -15,7 +15,7 @@ class ReleaseTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for folder in (".agents", ".claude-plugin", "plugins"):
+        for folder in (".agents", ".claude-plugin", "plugins", "staging"):
             copytree(ROOT / folder, self.root / folder, symlinks=True)
         copy2(ROOT / "OFFLINE.md", self.root / "OFFLINE.md")
 
@@ -30,6 +30,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIsNone(archive.testzip())
             names = [n.split("/", 1)[1] for n in archive.namelist()]
             self.assertIn("README.md", names)
+            self.assertFalse(any(n.endswith(("bridge.py", ".codex-mcp.json")) for n in names))
             self.assertIn(".agents/plugins/marketplace.json", names)
             self.assertIn(".claude-plugin/marketplace.json", names)
             self.assertIn("plugins/bollovideo/.mcp.json", names)
@@ -60,6 +61,12 @@ class ReleaseTests(unittest.TestCase):
                       "VIBEVIDEO_STAGING_API_KEY", "bollovideo-staging@bollovideo-staging",
                       "bollo-staging.jiangsu-10.zos.ctyun.cn"):
             self.assertIn(value, guide)
+        plugin = git / "plugins/bollovideo-staging"
+        self.assertEqual((plugin / "bridge.py").read_bytes(), (ROOT / "staging/bridge.py").read_bytes())
+        self.assertIn("connect_account", guide)
+        self.assertIn("connection_code", (plugin / "skills/bollovideo-staging/references/connection.md").read_text())
+        self.assertEqual(read_json(plugin / ".codex-plugin/plugin.json")["mcpServers"], "./.codex-mcp.json")
+        self.assertEqual(read_json(git / ".agents/plugins/marketplace.json")["plugins"][0]["policy"]["authentication"], "ON_USE")
         bundle = next(storage.glob("*.zip"))
         self.assertIn(hashlib.sha256(bundle.read_bytes()).hexdigest(), guide)
         with ZipFile(bundle) as archive:

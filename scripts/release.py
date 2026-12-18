@@ -18,6 +18,8 @@ def runtime_files(root, plugin_id):
         f"plugins/{plugin_id}/skills/{plugin_id}/SKILL.md",
         f"plugins/{plugin_id}/skills/{plugin_id}/agents/openai.yaml",
     ]
+    if plugin_id == "bollovideo-staging":
+        paths.extend([f"plugins/{plugin_id}/.codex-mcp.json", f"plugins/{plugin_id}/bridge.py"])
     refs = plugin / "skills" / plugin_id / "references"
     paths.extend(p.relative_to(root).as_posix() for p in refs.glob("*.md"))
     for name in [*paths, "OFFLINE.md"]:

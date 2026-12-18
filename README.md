@@ -57,3 +57,11 @@ python3 -m scripts.publish_check --env production
 2. 下载并验证摘要，依次将生成的 `skills.md` 和 `install.json` 上传到上述路径，建议缓存 60 秒。仅允许可信发布人修改。回滚时恢复历史说明与配置，已安装客户端单独确认回退。
 3. 网站分别设置 `NEXT_PUBLIC_SKILLS_CONFIG_URL`、`NEXT_PUBLIC_SKILLS_GUIDE_URL`、`NEXT_PUBLIC_SKILLS_DOWNLOAD_URL`，对应本环境的配置、指南和版本 ZIP。检查前端允许该存储域名，存储允许站点跨域读取，站内备用 `/skills.md` 也指向同一环境。测试环境加载失败时禁止回退到生产。
 4. 回读配置与说明，确认复制命令和下载按钮指向同一环境。在独立客户端分别测试 Git 和离线安装，核对 MCP 地址后用测试账号只读验证。
+
+### macOS Codex 一次性连接预览
+
+`staging/` 仅用于构建测试版。预览版本由 `scripts/publish_check.py` 中的 `STAGING_VERSION` 指定。发布前先更新该版本并确认高于现有测试版。生产包不包含本机连接程序，Claude 和 WorkBuddy 继续使用原来的服务。
+
+测试版 Codex 插件提供 `bollovideo-staging-local`。需要 macOS、可运行的 `/usr/bin/python3`（3.9+，可能需要 Apple 命令行工具）和已解锁的登录钥匙串。安装后在授权页复制指令并在本人会话中发送。长期密钥存放在钥匙串的 `video.bollo.staging.codex` 项，仅用于测试环境 MCP Bearer 鉴权。连接码在首次兑换前相当于临时凭证，不能转发。
+
+先发布支持一次性兑换的测试 API、Git 市场和离线包，再开放授权页。检查网关不会采集授权请求或响应正文。只使用专门的测试账号验收。连接工具本身调用一次 `list_assets`，不要重复查询。若工具列表未刷新，请重新加载插件。回退网页前可保留已配对的插件，停用它之前先在网站撤销或轮换对应密钥。
