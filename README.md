@@ -57,3 +57,19 @@ python3 -m scripts.publish_check --env production
 2. 下载并验证摘要，依次将生成的 `skills.md` 和 `install.json` 上传到上述路径，建议缓存 60 秒。仅允许可信发布人修改。回滚时恢复历史说明与配置，已安装客户端单独确认回退。
 3. 网站分别设置 `NEXT_PUBLIC_SKILLS_CONFIG_URL`、`NEXT_PUBLIC_SKILLS_GUIDE_URL`、`NEXT_PUBLIC_SKILLS_DOWNLOAD_URL`，对应本环境的配置、指南和版本 ZIP。检查前端允许该存储域名，存储允许站点跨域读取，站内备用 `/skills.md` 也指向同一环境。测试环境加载失败时禁止回退到生产。
 4. 回读配置与说明，确认复制命令和下载按钮指向同一环境。在独立客户端分别测试 Git 和离线安装，核对 MCP 地址后用测试账号只读验证。
+
+### Codex 桌面端一次性连接预览
+
+`staging/` 仅用于构建测试版。预览版本由 `scripts/publish_check.py` 中的 `STAGING_VERSION` 指定。发布前先更新该版本并确认高于现有测试版。生产包不包含本机连接程序，Claude 和 WorkBuddy 继续使用原来的服务。
+
+测试版 Codex 插件提供 `bollovideo-staging-local`，使用插件目录里的 `./bridge`。Windows 下 Codex 解析为 `bridge.cmd`。Git 和 ZIP 均需保留 Unix 启动器的可执行权限。请在更新的 Codex 客户端上验证启动和连接。安装后在授权页复制指令并在本人会话中发送。连接码在首次兑换前相当于临时凭证，不能转发。
+
+| Codex 所在系统 | 本机依赖 | 测试版凭据存储 |
+| --- | --- | --- |
+| Windows | 系统自带 Windows PowerShell 5.1 和 .NET Framework，允许在内存中编译插件的 C# 代码 | 当前用户的 Windows 凭据管理器 |
+| macOS | 系统或 Codex 自带 Python 3.9+ | 登录钥匙串，沿用旧版条目 |
+| Linux（含 WSL） | 系统或 Codex 自带 Python 3.9+、libsecret、桌面 D-Bus 会话 | Secret Service 已解锁的默认密钥库 |
+
+系统凭据标识为 `video.bollo.staging.codex`，只向测试 MCP 发送 Bearer 凭证。系统凭据库不可用时不兑换连接码，不回退到明文文件。远程环境、无桌面 Linux 或受策略限制的设备可继续使用已有的手动授权。不同设备连接同一账号会轮换该账号的 Codex 测试密钥。
+
+先发布支持一次性兑换的测试 API、Git 市场和离线包，再开放授权页。检查网关不会采集授权请求或响应正文。只使用专门的测试账号验收。连接工具本身调用一次 `list_assets`，不要重复查询。若工具列表未刷新，请重新加载插件。回退网页前可保留已配对的插件，停用它之前先在网站撤销或轮换对应密钥。

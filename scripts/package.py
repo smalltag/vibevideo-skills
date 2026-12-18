@@ -15,7 +15,11 @@ def write_zip(path, files):
     with ZipFile(path, "w") as archive:
         for name, data in sorted(files.items()):
             # Keep timestamps stable across checkouts.
-            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+            info = ZipInfo(name)
+            if name.endswith("/plugins/bollovideo-staging/bridge"):
+                info.create_system = 3
+                info.external_attr = 0o100755 << 16
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
 
 
 def build(root=ROOT, plugin_id="bollovideo"):
