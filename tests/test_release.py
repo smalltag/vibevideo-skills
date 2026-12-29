@@ -75,6 +75,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn(system, guide)
             self.assertIn(system, (git / "OFFLINE.md").read_text())
         self.assertIn("connect_account", guide)
+        self.assertIn("[连接 BolloVideo 测试版账号](https://staging.bollo.video/zh/skills/authorize?platform=codex)", guide)
         self.assertIn("connection_code", (plugin / "skills/bollovideo-staging/references/connection.md").read_text())
         self.assertEqual(read_json(plugin / ".codex-plugin/plugin.json")["mcpServers"], "./.codex-mcp.json")
         self.assertEqual(read_json(git / ".agents/plugins/marketplace.json")["plugins"][0]["policy"]["authentication"], "ON_USE")
@@ -110,6 +111,7 @@ class ReleaseTests(unittest.TestCase):
     def test_connection_instructions_agree(self):
         ref = (ROOT / "plugins/bollovideo/skills/bollovideo/references/connection.md").read_text()
         note = ref[ref.index("## Codex 一次性连接"):ref.index("## 其他客户端")].strip()
+        self.assertIn("请用户[连接 BolloVideo账号](https://bollo.video/zh/skills/authorize?platform=codex)", note)
         self.assertIn(note, (ROOT / "OFFLINE.md").read_text())
         self.assertIn("#" + note, (ROOT / "INSTALL.md").read_text())
 
